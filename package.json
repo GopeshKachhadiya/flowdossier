@@ -1,0 +1,16 @@
+{
+  "name": "flowdossier",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Client-ready handover documents for n8n workflows, generated in the browser.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "smoke": "node test/smoke-real.mjs",
+    "e2e": "node test/browser/e2e.mjs",
+    "build": "node tools/build-pages.mjs",
+    "serve": "node tools/serve.mjs"
+  }
+}

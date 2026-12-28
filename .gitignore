@@ -1,0 +1,8 @@
+# untrusted smoke-test input (real public workflows) - never published
+test/real/
+# local-only material (test licence code, screenshots, scratch)
+.local/
+node_modules/
+.DS_Store
+*.pem
+*.log
