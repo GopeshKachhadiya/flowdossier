@@ -1,6 +1,7 @@
 // annotate: write the dossier back onto the canvas as sticky notes, in a copy of the workflow.
 // The copy stays a valid n8n import: only sticky-note nodes are added, nothing else changes.
-import { isObj, clone, truncate, plural, joinList } from './util.js';
+import { isObj, clone, truncate, plural, joinList, str } from './util.js';
+import { isStickyType } from './catalog.js';
 import { stickyNode, uniqueName, canvasBounds } from './sanitize.js';
 
 const NODE = 100; // canvas size of a regular node
@@ -23,6 +24,9 @@ export function annotate(raw, analysis, opts = {}) {
   const wf = isObj(raw) ? clone(raw) : {};
   if (!Array.isArray(wf.nodes)) wf.nodes = [];
   const label = opts.label || 'Dossier';
+  // Notes written by an earlier run are replaced, not stacked on top of each other.
+  const own = new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}: (?:section \\d+|overview|setup)(?: \\d+)?$`);
+  wf.nodes = wf.nodes.filter((n) => !(isObj(n) && isStickyType(n.type) && own.test(str(n.name)) && isObj(n.parameters) && /^#{1,2} /.test(str(n.parameters.content))));
   const { graph, walkthrough, setup, overview, checks, inventory } = analysis;
   const added = [];
   const push = (name, content, pos, w, h, color) => {

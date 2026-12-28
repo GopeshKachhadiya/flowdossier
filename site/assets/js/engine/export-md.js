@@ -3,7 +3,37 @@ import { escapeMd, plural, str } from './util.js';
 import { CATEGORY_LABELS } from './catalog.js';
 
 const SEV_WORD = { high: 'High', medium: 'Medium', low: 'Low', info: 'Info' };
-const cellText = (s) => escapeMd(s) || '–';
+/**
+ * Workflow text is untrusted. Outside code spans, stop it from opening HTML tags, comments, autolinks, links or images.
+ * Code spans are found the way Markdown finds them (backslash escapes, closing run of the same length) and kept as they are.
+ */
+function safeInline(text) {
+  const s = str(text);
+  let out = '';
+  for (let i = 0; i < s.length;) {
+    const ch = s[i];
+    if (ch === '\\' && i + 1 < s.length) { out += s.slice(i, i + 2); i += 2; continue; }
+    if (ch === '`') {
+      let n = 1; while (s[i + n] === '`') n++;
+      let close = -1;
+      for (let j = i + n; j < s.length;) {
+        if (s[j] !== '`') { j++; continue; }
+        let k = 1; while (s[j + k] === '`') k++;
+        if (k === n) { close = j; break; }
+        j += k;
+      }
+      const end = close < 0 ? i + n : close + n;
+      out += s.slice(i, end); i = end; continue;
+    }
+    if (ch === '<' && /[A-Za-z/!?]/.test(s[i + 1] || '')) { out += '&lt;'; i++; continue; }
+    if (ch === ']' && s[i + 1] === '(') { out += ']\\('; i += 2; continue; }
+    out += ch; i++;
+  }
+  return out;
+}
+/** Every line of the document is built as one line: a line break inside it came from workflow text and must not start a new block. */
+const safeLine = (l) => safeInline(str(l).replace(/\r\n?|\n/g, ' '));
+const cellText = (s) => safeInline(escapeMd(s)) || '–';
 const nodeList = (names, max = 8) => names.slice(0, max).map((n) => `"${n}"`).join(', ') + (names.length > max ? ` and ${names.length - max} more` : '');
 
 function table(head, rows) {
@@ -69,7 +99,7 @@ function workflowSections(a, h) {
   if (inv.services.length) out.push(`${H2} Services`, '', ...table(['Service', 'Used by'], inv.services.map((s) => [s.service, nodeList(s.nodes)])));
   if (inv.hosts.length) out.push(`${H2} External hosts`, '', ...table(['Host', 'How it is reached', 'Nodes'], inv.hosts.map((x) => [x.host, x.via === 'service' ? `${x.service} node` : x.insecure ? 'URL in a node (not encrypted)' : 'URL in a node', nodeList(x.nodes)])));
   if (inv.aiModels.length) out.push(`${H2} AI models`, '', ...table(['Node', 'Provider', 'Model', 'Output limit', 'Used by'], inv.aiModels.map((m) => [m.node, m.provider, m.model, m.maxTokens || 'not set', nodeList(m.usedBy)])));
-  if (inv.subWorkflows.length) out.push(`${H2} Workflows it calls`, '', ...table(['Node', 'Calls'], inv.subWorkflows.map((s) => [s.node, s.inline ? 'workflow JSON stored in the node' : s.dynamic ? 'chosen at run time by an expression' : s.name || s.id || 'not selected'])));
+  if (inv.subWorkflows.length) out.push(`${H2} Workflows it calls`, '', ...table(['Node', 'Calls'], inv.subWorkflows.map((s) => [s.node, s.inline ? 'workflow JSON stored in the node' : s.self ? 'this workflow itself' : s.dynamic ? 'chosen at run time by an expression' : s.name || s.id || 'not selected'])));
   if (inv.communityNodes.length) out.push(`${H2} Community nodes`, '', ...table(['Package', 'Used by'], inv.communityNodes.map((c) => [c.package, nodeList(c.nodes)])));
   if (out.length === before) out.push('This workflow uses no credentials, variables, incoming URLs or outside services.', '');
 
@@ -98,20 +128,21 @@ function workflowSections(a, h) {
   }
 
   out.push(`${H} Node reference`, '');
+  if (!a.nodes.length) out.push('This workflow has no nodes to list.', '');
   out.push(...table(['Node', 'Type', 'What it does'], a.nodes.map((n) => [`${n.name}${n.disabled ? ' (disabled)' : ''}`, `${n.label} · ${CATEGORY_LABELS[n.category] || n.category}`, n.text])));
   return out;
 }
 
 function header(title, opts, lines) {
   const b = opts.branding || {};
-  const out = [`# ${title}`, ''];
+  const out = [`# ${safeLine(title)}`, ''];
   const meta = [];
   if (b.client) meta.push(`**Prepared for:** ${b.client}`);
   if (b.preparedBy || b.agency) meta.push(`**Prepared by:** ${[b.preparedBy, b.agency].filter(Boolean).join(', ')}`);
   meta.push(`**Date:** ${b.date || opts.date || new Date().toISOString().slice(0, 10)}`);
   out.push(meta.join('  \n'), '');
   if (b.confidentiality) out.push(`_${b.confidentiality}_`, '');
-  return out.concat(lines);
+  return out.concat(lines.map(safeLine));
 }
 
 function footer(opts) {

@@ -13,7 +13,7 @@ const SECRET_PLACEHOLDER = {
   'private-key': 'REPLACE_WITH_YOUR_PRIVATE_KEY',
 };
 const PERSONAL_PLACEHOLDER = { email: 'person@example.com', phone: '+10000000000' };
-const TOP_LEVEL_DROP = ['id', 'versionId', 'shared', 'homeProject', 'sharedWithProjects', 'usedCredentials', 'owner', 'ownedBy', 'scopes', 'parentFolder', 'createdAt', 'updatedAt', 'triggerCount', 'isArchived', 'activeVersionId', 'versionCounter'];
+const TOP_LEVEL_DROP = ['id', 'versionId', 'shared', 'homeProject', 'sharedWithProjects', 'usedCredentials', 'owner', 'ownedBy', 'scopes', 'parentFolder', 'createdAt', 'updatedAt', 'triggerCount', 'isArchived', 'activeVersionId', 'activeVersion', 'versionCounter'];
 
 function replaceRanges(text, hits, placeholderFor) {
   let out = text;
@@ -116,16 +116,22 @@ export function sanitize(raw, opts = {}) {
 
   // 4. webhook IDs
   let hooks = 0;
-  for (const node of wf.nodes) if (isObj(node) && str(node.webhookId)) { node.webhookId = uuid(); hooks++; }
+  for (const node of wf.nodes) {
+    if (!isObj(node) || !str(node.webhookId)) continue;
+    const fresh = uuid();
+    // a path that is the webhook ID itself (what n8n fills in for a new webhook) is the live address, so it changes with it
+    if (isObj(node.parameters) && node.parameters.path === node.webhookId) node.parameters.path = fresh;
+    node.webhookId = fresh; hooks++;
+  }
   log('webhookId', hooks, `${plural(hooks, 'webhook ID')} replaced with new random IDs`);
 
   // 5. secrets and personal data written into parameters
   let secrets = 0; let emails = 0; let phones = 0;
   const secretNodes = new Set(); const personalNodes = new Set();
   for (const node of wf.nodes) {
-    if (!isObj(node) || !isObj(node.parameters)) continue;
+    if (!isObj(node)) continue;
     const sticky = isStickyType(node.type);
-    walkStrings(node.parameters, (path, value, parent, key) => {
+    const scrub = (path, value, parent, key) => {
       let text = value;
       const s = findSecrets(text, nameHint(parent, key));
       if (s.length) {
@@ -141,7 +147,19 @@ export function sanitize(raw, opts = {}) {
         }
       }
       if (text !== value) parent[key] = text;
-    });
+    };
+    if (isObj(node.parameters)) walkStrings(node.parameters, scrub);
+    if (typeof node.notes === 'string') scrub(['notes'], node.notes, node, 'notes'); // the free-text note on the node itself
+  }
+  // the workflow description (API exports) is free text too
+  if (typeof wf.description === 'string') {
+    const s = findSecrets(wf.description);
+    let text = replaceRanges(wf.description, s, (h) => SECRET_PLACEHOLDER[h.kind] || 'REPLACE_ME');
+    const p = findPersonal(text);
+    text = replaceRanges(text, p, (h) => PERSONAL_PLACEHOLDER[h.kind]);
+    secrets += s.length;
+    for (const h of p) { if (h.kind === 'email') emails++; else phones++; }
+    wf.description = text;
   }
   log('secrets', secrets, `${plural(secrets, 'hard-coded secret')} replaced with placeholders in ${plural(secretNodes.size, 'node')}`);
   log('emails', emails, `${plural(emails, 'email address', 'email addresses')} replaced with person@example.com`);

@@ -35,7 +35,7 @@ function collect(value, out, depth = 0) {
     out.push({ wf: value, outer: null });
     return;
   }
-  for (const key of ['data', 'workflows', 'items', 'results']) {
+  for (const key of ['data', 'workflows', 'items', 'results', 'json']) {
     if (key in value && value[key] && typeof value[key] === 'object') {
       const before = out.length;
       collect(value[key], out, depth + 1);
@@ -142,6 +142,8 @@ export function parseInput(input) {
       if (!text.trim()) return { ok: false, workflows: [], errors: [describeJsonError('', null)], warnings };
       try {
         value = JSON.parse(text);
+        // An export that was stringified twice (a JSON string holding the JSON) is unwrapped.
+        for (let i = 0; i < 3 && typeof value === 'string' && /^\s*[{[]/.test(value); i++) value = JSON.parse(value);
       } catch (e) {
         return { ok: false, workflows: [], errors: [describeJsonError(text, e)], warnings };
       }

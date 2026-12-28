@@ -3,8 +3,8 @@ import { isObj, str, asArray, baseType, typePackage, isCommunityType, humanize, 
 import { nodeInfo, isStickyType } from './catalog.js';
 import { scheduleWords, isScheduleBase, pollWords } from './schedule.js';
 
-const ENV_RE = /\$env(?:\.([A-Za-z_][A-Za-z0-9_]*)|\[\s*["'`]([^"'`\]]+)["'`]\s*\])/g;
-const VARS_RE = /\$vars(?:\.([A-Za-z_][A-Za-z0-9_]*)|\[\s*["'`]([^"'`\]]+)["'`]\s*\])/g;
+const ENV_RE = /\$env(?:\??\.([A-Za-z_][A-Za-z0-9_]*)|\[\s*["'`]([^"'`\]]+)["'`]\s*\])/g;
+const VARS_RE = /\$vars(?:\??\.([A-Za-z_][A-Za-z0-9_]*)|\[\s*["'`]([^"'`\]]+)["'`]\s*\])/g;
 const PROCESS_ENV_RE = /process\.env(?:\.([A-Za-z_][A-Za-z0-9_]*)|\[\s*["'`]([^"'`\]]+)["'`]\s*\])/g;
 const URL_RE = /\b(?:https?|wss?|ftp|sftp|postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqps?):\/\/[^\s"'`<>\\)\]}]+/gi;
 
@@ -70,13 +70,15 @@ export function buildInventory(wf, graph) {
       URL_RE.lastIndex = 0;
       while ((m = URL_RE.exec(value))) {
         const host = hostOf(m[0]);
+        // "https://api-{{ $json.env }}.example.com": the expression starts inside the host, so "api-" is not a host
+        if (/^[a-z][a-z0-9+.-]*:\/\/[^/?#]*[{$]/i.test(m[0]) && (!host.includes('.') || /[-_]$/.test(host))) continue;
         if (!host || host === 'n8n.io' || (host.endsWith('.n8n.io') && /docs|community/.test(host))) continue;
         const row = add(hosts, host, node.name, { host, via: 'url', service: '', insecure: false });
         if (/^(http|ws|ftp):/i.test(m[0]) && !/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(host)) row.insecure = true;
       }
     });
 
-    if (isCommunityType(node.type)) {
+    if (isCommunityType(node.type) && typePackage(node.type)) {
       const pkg = typePackage(node.type) || node.type;
       const row = add(community, pkg, node.name, { package: pkg, types: [] });
       if (!row.types.includes(node.type)) row.types.push(node.type);
@@ -96,12 +98,13 @@ export function buildInventory(wf, graph) {
         id: raw,
         name: source === 'database' ? rlValue(p.workflowId) : raw,
         dynamic: raw.startsWith('='),
+        self: /^=\s*\{\{\s*\$workflow\.id\s*\}\}\s*$/.test(raw), // calls itself
         asTool: b === 'toolWorkflow',
         inline: source === 'parameter',
       });
     }
 
-    if (WEBHOOK_KIND[b]) {
+    if (Object.prototype.hasOwnProperty.call(WEBHOOK_KIND, b)) {
       const path = str(p.path).replace(/^\/+/, '') || str(node.webhookId);
       const isPublic = b !== 'chatTrigger' || p.public === true;
       webhooks.push({
@@ -111,7 +114,7 @@ export function buildInventory(wf, graph) {
         path,
         methods: b === 'webhook' ? (asArray(p.httpMethod).map(str).filter(Boolean).length ? asArray(p.httpMethod).map(str).filter(Boolean) : ['GET']) : b === 'formTrigger' ? ['GET', 'POST'] : ['POST'],
         auth: str(p.authentication) || 'none',
-        authLabel: AUTH_WORDS[str(p.authentication) || 'none'] || humanize(str(p.authentication)),
+        authLabel: (Object.prototype.hasOwnProperty.call(AUTH_WORDS, str(p.authentication) || 'none') && AUTH_WORDS[str(p.authentication) || 'none']) || humanize(str(p.authentication)),
         responseMode: b === 'webhook' ? str(p.responseMode) || 'onReceived' : '',
         public: isPublic,
         disabled: node.disabled,

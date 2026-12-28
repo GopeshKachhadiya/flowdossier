@@ -22,6 +22,8 @@ function details(pairs, max = 5) {
 }
 const aAn = (word) => (/^[aeiou]/i.test(word) ? `an ${word}` : `a ${word}`);
 const count = (v) => (Array.isArray(v) ? v.length : 0);
+/** A quoted, shortened label; closes a code span that the shortening cut open. */
+const quoteLabel = (l) => { const t = truncate(l, 50); return `"${t}${(t.match(/`/g) || []).length % 2 ? '`' : ''}"`; };
 const lines = (code) => (str(code).trim() ? str(code).trim().split(/\r?\n/).length : 0);
 const pick = (p, ...keys) => { for (const k of keys) if (p[k] != null && p[k] !== '') return p[k]; return undefined; };
 const opt = (p, key) => (isObj(p.options) ? p.options[key] : undefined) ?? (isObj(p.additionalFields) ? p.additionalFields[key] : undefined);
@@ -44,7 +46,7 @@ function action(operation, noun) {
   const v = VERBS[o];
   if (v) return `${v[0]} ${v[1] === 2 ? many : aAn(n)}`;
   if (!o) return `Works with ${many}`;
-  return `Runs the "${lowerFirst(humanize(o))}" operation on ${aAn(n)}`;
+  return `Runs the "${humanize(o).toLowerCase()}" operation on ${aAn(n)}`;
 }
 
 function limitText(p) {
@@ -98,7 +100,8 @@ function httpAuthText(p, node) {
 }
 
 function modelOf(p) {
-  return rlValue(pick(p, 'model', 'modelId', 'modelName')) || '';
+  const m = rlValue(pick(p, 'model', 'modelId', 'modelName')) || '';
+  return m.startsWith('=') ? `set by ${show(m)}` : m;
 }
 
 function attached(ctx, node, type) {
@@ -176,7 +179,7 @@ function memory(kind, extra) {
   return (node, ctx) => {
     const p = node.parameters;
     const k = Number.isFinite(+p.contextWindowLength) ? +p.contextWindowLength : null;
-    return `Keeps the conversation history${forRoot(ctx, node)} ${kind}${k ? `, remembering the last ${k} exchanges` : ''}${extra ? extra(p) : ''}.`;
+    return `Keeps the conversation history${forRoot(ctx, node)} ${kind}${k ? `, remembering the last ${k === 1 ? 'exchange' : `${k} exchanges`}` : ''}${extra ? extra(p) : ''}.`;
   };
 }
 
@@ -259,7 +262,7 @@ const D = {
     const method = str(pick(p, 'method', 'requestMethod')) || 'GET';
     const o = isObj(p.options) ? p.options : {};
     const extras = [];
-    if (p.sendBody === true || p.jsonParameters === true || p.bodyParametersUi || p.bodyParametersJson) extras.push(`a ${str(p.contentType) === 'multipart-form-data' ? 'form-data' : str(p.contentType) === 'form-urlencoded' ? 'form' : str(p.contentType) === 'binaryData' ? 'file' : 'JSON'} body`);
+    if (p.sendBody === true || p.jsonParameters === true || p.bodyParametersUi || p.bodyParametersJson) extras.push(`a ${str(p.contentType) === 'multipart-form-data' ? 'form-data' : str(p.contentType) === 'form-urlencoded' ? 'form' : str(p.contentType) === 'binaryData' ? 'file' : str(p.contentType) === 'raw' && !/json/i.test(str(p.rawContentType)) ? 'raw' : 'JSON'} body`);
     if (p.sendQuery === true) extras.push('query parameters');
     if (p.sendHeaders === true) extras.push('custom headers');
     const tail = [];
@@ -278,9 +281,11 @@ const D = {
     else if (isObj(p.fields) && Array.isArray(p.fields.values)) names = p.fields.values.map((a) => str(a && a.name));
     else if (isObj(p.values)) for (const k of Object.keys(p.values)) for (const a of asArray(p.values[k])) names.push(str(a && a.name));
     names = names.filter(Boolean);
+    // from 3.3 on, say nothing about the other fields when the export does not carry the toggle
+    const unsaid = node.typeVersion >= 3.3 && p.includeOtherFields === undefined && p.include === undefined;
     const keepOnly = p.keepOnlySet === true || p.includeOtherFields === false || str(p.include) === 'none';
     if (!names.length) return 'Passes items through without setting any fields (no fields are configured).';
-    return sentences(`Sets ${plural(names.length, 'field')}: ${names.length > 8 ? `${names.slice(0, 8).map((n) => `\`${truncate(n, 40)}\``).join(', ')} and ${names.length - 8} more` : joinList(names.map((n) => `\`${truncate(n, 40)}\``))}`, keepOnly ? 'All other fields are dropped' : 'Other fields are kept');
+    return sentences(`Sets ${plural(names.length, 'field')}: ${names.length > 8 ? `${names.slice(0, 8).map((n) => `\`${truncate(n, 40)}\``).join(', ')} and ${names.length - 8} more` : joinList(names.map((n) => `\`${truncate(n, 40)}\``))}`, ...(unsaid ? [] : [keepOnly ? 'All other fields are dropped' : 'Other fields are kept']));
   },
   if(node) {
     const c = conditionsText(node.parameters);
@@ -293,7 +298,7 @@ const D = {
     const labels = rules.map((_, i) => outputLabel(node, i, rules.length)).filter(Boolean);
     const fb = str(opt(p, 'fallbackOutput') ?? p.fallbackOutput);
     return sentences(
-      `Routes each item to one of ${plural(rules.length || 0, 'output')} by rule${labels.length ? `: ${joinList(labels.slice(0, 6).map((l) => `"${truncate(l, 50)}"`))}${labels.length > 6 ? ` and ${labels.length - 6} more` : ''}` : ''}`,
+      `${rules.length > 1 ? `Routes each item to one of ${plural(rules.length, 'output')} by rule` : rules.length === 1 ? 'Sends on only the items that match its one rule' : 'Routes each item to an output chosen by the rules set in the node'}${labels.length ? `: ${joinList(labels.slice(0, 6).map(quoteLabel))}${labels.length > 6 ? ` and ${labels.length - 6} more` : ''}` : ''}`,
       fb && fb !== 'none' && fb !== '-1' ? 'Items that match no rule go to a fallback output' : 'Items that match no rule are dropped',
     );
   },
@@ -309,7 +314,10 @@ const D = {
       if (by === 'combineByPosition' || by === 'mergeByPosition' || mode === 'mergeByIndex') return 'Joins the items of its inputs pair by pair, by their position in the list.';
       if (by === 'combineAll' || by === 'multiplex' || mode === 'multiplex') return 'Builds every possible combination of the items from its inputs.';
       const f = isObj(p.mergeByFields) ? asArray(p.mergeByFields.values).map((v) => str(v && v.field1)).filter(Boolean) : [str(p.fieldsToMatchString), str(p.propertyName1)].filter(Boolean);
-      return `Joins the items of its inputs where the field${f.length > 1 ? 's' : ''} ${f.length ? joinList(f.map((x) => `\`${x}\``)) : 'chosen in the node'} match.`;
+      const fields = f.length ? `the field${f.length > 1 ? 's' : ''} ${joinList(f.map((x) => `\`${x}\``))}` : 'the fields chosen in the node';
+      if (mode === 'removeKeyMatches' || str(p.joinMode) === 'keepNonMatches') return `Keeps only the items that have no match in the other input, comparing ${fields}.`;
+      if (mode === 'keepKeyMatches') return `Keeps only the items of the first input that have a match in the second input, comparing ${fields}.`;
+      return `Joins the items of its inputs where ${fields} match${f.length === 1 ? 'es' : ''}.`;
     }
     return `Combines its inputs (mode: ${lowerFirst(humanize(mode))}).`;
   },
@@ -323,20 +331,21 @@ const D = {
   },
   function(node) { return `Runs custom JavaScript (${plural(lines(node.parameters.functionCode), 'line')}) over all items. This is the legacy Function node, replaced by the Code node.`; },
   functionItem(node) { return `Runs custom JavaScript (${plural(lines(node.parameters.functionCode), 'line')}) once per item. This is the legacy Function Item node, replaced by the Code node.`; },
-  splitInBatches(node) { const p = node.parameters; const size = Number.isFinite(+p.batchSize) ? +p.batchSize : node.typeVersion >= 3 ? 1 : 10; return `Loops over the incoming items ${size === 1 ? 'one at a time' : `in batches of ${size}`}. Each batch runs through the loop branch; when nothing is left, the flow carries on from the "done" output.`; },
+  splitInBatches(node) { const p = node.parameters; const size = Number.isFinite(+p.batchSize) ? +p.batchSize : node.typeVersion >= 3 ? 1 : 10; return `Loops over the incoming items ${typeof p.batchSize === 'string' && p.batchSize.startsWith('=') ? `in batches whose size is set by ${show(p.batchSize)}` : size === 1 ? 'one at a time' : `in batches of ${size}`}. Each batch runs through the loop branch; when nothing is left, the flow carries on from the "done" output.`; },
   wait(node) {
     const p = node.parameters; const resume = str(p.resume) || 'timeInterval';
     if (resume === 'webhook') return sentences('Pauses the workflow until a webhook call resumes it', p.limitWaitTime === true ? 'A time limit is set' : 'No time limit is set');
     if (resume === 'form') return sentences('Pauses the workflow until someone submits a form', p.limitWaitTime === true ? 'A time limit is set' : 'No time limit is set');
     if (resume === 'specificTime') return `Pauses the workflow until ${show(p.dateTime) || 'a set date and time'}.`;
     const amount = p.amount ?? 1; const unit = str(p.unit) || (node.typeVersion >= 1.1 ? 'seconds' : 'hours');
-    return `Pauses the workflow for ${typeof amount === 'string' && amount.startsWith('=') ? show(amount) : amount} ${unit}.`;
+    return `Pauses the workflow for ${typeof amount === 'string' && amount.startsWith('=') ? `a number of ${unit} set by ${show(amount)}` : `${amount} ${+amount === 1 ? unit.replace(/s$/, '') : unit}`}.`;
   },
   executeWorkflow(node) {
     const p = node.parameters; const src = str(p.source) || 'database';
-    const target = src === 'database' ? (show(p.workflowId) || 'a workflow that is not selected') : src === 'localFile' ? `the file ${show(p.workflowPath)}` : src === 'url' ? `the workflow at ${show(p.workflowUrl)}` : 'a workflow defined inside this node';
+    const w = show(p.workflowId);
+    const target = src === 'database' ? (!w ? 'a sub-workflow (none is selected)' : `the sub-workflow ${/^the /.test(w) ? 'chosen by ' : ''}${w}`) : src === 'localFile' ? `the sub-workflow in the file ${show(p.workflowPath)}` : src === 'url' ? `the sub-workflow at ${show(p.workflowUrl)}` : 'a sub-workflow defined inside this node';
     const wait = opt(p, 'waitForSubWorkflow');
-    return sentences(`Calls the sub-workflow ${target}${str(p.mode) === 'each' ? ' once for each item' : ''}`, wait === false ? 'It does not wait for the sub-workflow to finish' : 'It waits for the sub-workflow and continues with its result');
+    return sentences(`Calls ${target}${str(p.mode) === 'each' ? ' once for each item' : ''}`, wait === false ? 'It does not wait for the sub-workflow to finish' : 'It waits for the sub-workflow and continues with its result');
   },
   respondToWebhook(node) {
     const p = node.parameters; const w = str(p.respondWith) || 'firstIncomingItem';
@@ -372,7 +381,7 @@ const D = {
   xml(node) { return str(node.parameters.mode) === 'jsonToxml' ? 'Converts JSON to XML.' : 'Converts XML to JSON.'; },
   splitOut(node) { return `Splits the list in ${show(node.parameters.fieldToSplitOut) || 'a field'} into one item per entry.`; },
   aggregate(node) { const p = node.parameters; if (str(p.aggregate) === 'aggregateAllItemData') return `Collects all incoming items into a single item, as a list in \`${str(p.destinationFieldName) || 'data'}\`.`; const f = isObj(p.fieldsToAggregate) ? asArray(p.fieldsToAggregate.fieldToAggregate).map((x) => str(x && x.fieldToAggregate)).filter(Boolean) : []; return `Collects ${f.length ? `the field${f.length > 1 ? 's' : ''} ${joinList(f.map((x) => `\`${x}\``))}` : 'chosen fields'} from all items into one item.`; },
-  limit(node) { const p = node.parameters; return `Keeps only the ${str(p.keep) === 'lastItems' ? 'last' : 'first'} ${p.maxItems ?? 1} item(s) and drops the rest.`; },
+  limit(node) { const p = node.parameters; const n = p.maxItems ?? 1; return `Keeps only the ${str(p.keep) === 'lastItems' ? 'last' : 'first'} ${typeof n === 'string' && n.startsWith('=') ? `items, up to the number set by ${show(n)},` : +n === 1 ? 'item' : `${n} items`} and drops the rest.`; },
   sort(node) { const p = node.parameters; if (str(p.type) === 'random') return 'Shuffles the items into a random order.'; if (str(p.type) === 'code') return 'Sorts the items with custom code.'; const f = isObj(p.sortFieldsUi) ? asArray(p.sortFieldsUi.sortField).map((x) => `\`${str(x && x.fieldName)}\`${str(x && x.order) === 'descending' ? ' (descending)' : ''}`) : []; return `Sorts the items${f.length ? ` by ${joinList(f)}` : ''}.`; },
   removeDuplicates(node) { const p = node.parameters; return `Removes duplicate items${str(p.compare) === 'selectedFields' ? `, comparing ${show(p.fieldsToCompare) || 'selected fields'}` : ', comparing all fields'}.`; },
   summarize(node) { const p = node.parameters; const f = isObj(p.fieldsToSummarize) ? asArray(p.fieldsToSummarize.values).map((x) => `${str(x && x.aggregation) || 'count'} of \`${str(x && x.field)}\``) : []; return `Summarises the items like a pivot table${f.length ? `: ${joinList(f.slice(0, 5))}` : ''}${str(p.fieldsToSplitBy) ? `, grouped by \`${str(p.fieldsToSplitBy)}\`` : ''}.`; },
@@ -552,7 +561,7 @@ const D = {
   vectorStoreMilvus: vectorStore('Milvus', ['milvusCollection']),
   vectorStoreMongoDBAtlas: vectorStore('MongoDB Atlas', ['mongoCollection']),
   // ----- AI tools and helpers
-  toolWorkflow(node, ctx) { const p = node.parameters; return sentences(`Lets the agent run the workflow ${show(p.workflowId) || '(not selected)'} as a tool${str(p.name) ? ` called "${str(p.name)}"` : ''}`, str(p.description) ? `The agent is told: "${truncate(p.description, 110)}"` : ''); },
+  toolWorkflow(node, ctx) { const p = node.parameters; return sentences(`Lets the agent run the workflow ${/^the /.test(show(p.workflowId)) ? 'chosen by ' : ''}${show(p.workflowId) || '(not selected)'} as a tool${str(p.name) ? ` called "${str(p.name)}"` : ''}`, str(p.description) ? `The agent is told: "${truncate(p.description, 110)}"` : ''); },
   toolHttpRequest(node) { const p = node.parameters; return sentences(`Lets the agent send a ${str(p.method) || 'GET'} request to ${show(p.url, 80) || 'a URL'}`, str(p.toolDescription) ? `The agent is told: "${truncate(p.toolDescription, 110)}"` : '', str(p.authentication) && str(p.authentication) !== 'none' ? 'It signs in with a saved credential' : ''); },
   toolCode(node) { const p = node.parameters; return sentences(`Lets the agent run a custom ${/python/i.test(str(p.language)) ? 'Python' : 'JavaScript'} function${str(p.name) ? ` called "${str(p.name)}"` : ''} (${plural(lines(pick(p, 'jsCode', 'pythonCode')), 'line')})`, str(p.description) ? `The agent is told: "${truncate(p.description, 110)}"` : ''); },
   toolCalculator(node, ctx) { return `Gives the agent a calculator${forRoot(ctx, node)}.`; },
@@ -605,7 +614,9 @@ function generic(node, info) {
     const ev = asArray(pick(p, 'events', 'event', 'updates', 'triggerOn', 'topic')).map(str).filter(Boolean);
     return `Starts the workflow when ${where} reports an event${ev.length ? ` (${joinList(ev.slice(0, 5).map((e) => lowerFirst(humanize(e))))})` : ''}.`;
   }
-  if (info.asTool && !info.known) return `Gives the agent a ${where} tool${operation ? ` (${lowerFirst(humanize(operation))}${resource ? ` ${lowerFirst(humanize(resource))}` : ''})` : ''}.`;
+  if (info.asTool && !info.known) return `Gives the agent ${aAn(where)} tool${operation ? ` (${humanize(operation).toLowerCase()}${resource ? ` ${humanize(resource).toLowerCase()}` : ''})` : ''}.`;
+  if (operation && !resource && !VERBS[operation]) return `Runs the "${humanize(operation).toLowerCase()}" operation in ${where}.`;
+  if (resource && !operation) return `Works with the "${humanize(resource).toLowerCase()}" resource in ${where}.`;
   if (resource || operation) {
     return `${action(operation, resource ? humanize(resource).toLowerCase() : 'record')} in ${where}${['getAll', 'getMany', 'list', 'search'].includes(operation) ? limitText(p) : ''}.`;
   }

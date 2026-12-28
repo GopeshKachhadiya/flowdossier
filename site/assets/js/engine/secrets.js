@@ -10,6 +10,9 @@ const PROVIDERS = [
   ['Slack token', /\bxox[abeprs]-[A-Za-z0-9-]{10,}/g],
   ['Slack webhook URL', /https:\/\/hooks\.slack\.com\/(?:services|workflows|triggers)\/[A-Za-z0-9]+\/[A-Za-z0-9]+\/[A-Za-z0-9/]+/g],
   ['Discord webhook URL', /https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[A-Za-z0-9_-]+/g],
+  ['Zapier webhook URL', /https:\/\/hooks\.zapier\.com\/hooks\/catch\/\d+\/[A-Za-z0-9]+/g],
+  ['Make webhook URL', /https:\/\/hook\.(?:[a-z0-9-]+\.)?(?:make|integromat)\.com\/[A-Za-z0-9]{16,}/g],
+  ['Microsoft Teams webhook URL', /https:\/\/[a-z0-9-]+\.webhook\.office\.com\/webhookb2\/[A-Za-z0-9@/-]{40,}/g],
   ['GitHub token', /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})/g],
   ['GitLab token', /\bglpat-[A-Za-z0-9_-]{20,}/g],
   ['AWS access key ID', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g],
@@ -17,7 +20,7 @@ const PROVIDERS = [
   ['Stripe key', /\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}/g],
   ['Stripe webhook secret', /\bwhsec_[A-Za-z0-9]{24,}/g],
   ['SendGrid API key', /\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}/g],
-  ['Telegram bot token', /\b\d{8,10}:[A-Za-z0-9_-]{35}\b/g],
+  ['Telegram bot token', /(?<!\d)\d{8,10}:[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])/g], // no \b in front: it sits right after "bot" in api.telegram.org/bot<token>/…
   ['Notion token', /\b(?:secret_[A-Za-z0-9]{43}|ntn_[A-Za-z0-9]{40,})\b/g],
   ['HubSpot private app token', /\bpat-(?:na|eu)\d-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g],
   ['Airtable token', /\bpat[A-Za-z0-9]{14}\.[a-f0-9]{64}\b/g],
@@ -29,13 +32,17 @@ const PROVIDERS = [
   ['JSON Web Token', /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g],
 ];
 
-const AUTH_HEADER = /\b(Bearer|Basic|Token)\s+([A-Za-z0-9._~+/=-]{20,})/g;
-const URL_CREDS = /\b([a-z][a-z0-9+.-]{1,15}):\/\/([^\s/:@{}"'<>]+):([^\s/@{}"'<>]+)@([^\s/"'<>{}]+)/gi;
+const AUTH_HEADER = /\b(Bearer|bearer|Basic|Token)\s+([A-Za-z0-9._~+/=-]{20,})/g;
+const URL_CREDS = /\b([a-z][a-z0-9+.-]{1,15}):\/\/([^\s/:@{}"'<>]*):([^\s/{}"'<>]+)@([^\s/@"'<>{}]+)/gi; // user may be empty (redis://:password@host); a password may hold an @
 const PRIVATE_KEY = /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----[\s\S]*?(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----|$)/g;
-const INLINE_ASSIGN = /(["'`]?)\b(x-api-key|api[_-]?key|apikey|api[_-]?token|access[_-]?token|auth[_-]?token|client[_-]?secret|secret[_-]?key|api[_-]?secret|bot[_-]?token|password|passwd)\1\s*[:=]\s*(["'`])([^"'`\s{}$]{8,})\3/gi;
+const INLINE_ASSIGN = /(["'`]?)\b(x-api-key|api[_-]?key|apikey|api[_-]?token|access[_-]?token|auth[_-]?token|client[_-]?secret|secret[_-]?key|(?:aws[_-]?)?secret[_-]?access[_-]?key|api[_-]?secret|bot[_-]?token|token|secret|password|passwd)\1\s*[:=]\s*(["'`])([^"'`\s{}$]{8,})\3/gi;
+const SQL_PASSWORD = /\b(?:PASSWORD|IDENTIFIED\s+BY)\s+'([^'\s]{6,})'/gi; // ALTER USER … PASSWORD '…'
+const CURL_USER = /\bcurl\b[^\n]*?\s(?:-u|--user)[ =]+["']?[^\s:"']+:([^\s"']{6,})/g; // curl -u user:password
 const QUERY_SECRET = /[?&](api[_-]?key|apikey|access[_-]?token|auth[_-]?token|token|secret|key|password|sig|signature)=([A-Za-z0-9._~%-]{12,})(?=[&#\s"'`]|$)/gi;
 
-const SECRET_NAME = /^(x_?api_?key|api_?key|x_?auth_?token|auth_?token|api_?token|access_?token|x_?access_?token|refresh_?token|bearer_?token|bot_?token|token|secret|client_?secret|api_?secret|app_?secret|secret_?key|access_?key|secret_?access_?key|private_?key|signing_?secret|webhook_?secret|authorization|subscription_?key|ocp_?apim_?subscription_?key|x_?api_?secret|api_?key_?secret)$/;
+const SECRET_NAME = /^(x_?api_?key|api_?key|x_?auth_?token|auth_?token|api_?token|access_?token|x_?access_?token|refresh_?token|bearer_?token|bot_?token|token|secret|client_?secret|api_?secret|app_?secret|secret_?key|access_?key|(?:aws_?)?secret_?access_?key|private_?key|signing_?secret|webhook_?secret|authorization|subscription_?key|ocp_?apim_?subscription_?key|x_?api_?secret|api_?key_?secret)$/;
+// header and field names that end like one: X-RapidAPI-Key, xi-api-key, X-Shopify-Access-Token, X-Auth-Key
+const SECRET_NAME_END = /(?:api_?key|auth_?key|api_?token|auth_?token|access_?token|api_?secret|client_?secret|secret_?key)$/;
 const PASSWORD_NAME = /^(password|passwd|pwd|pass|passphrase|smtp_?password|db_?password|user_?password)$/;
 
 const normName = (s) => str(s).trim().toLowerCase().replace(/[\s-]+/g, '_');
@@ -74,7 +81,7 @@ function overlaps(list, start, end) {
 export function findSecrets(text, name) {
   const s = str(text);
   const found = [];
-  if (s.length < 8) return found;
+  if (s.length < 6) return found; // a password under a password name counts from 6 characters
   const add = (kind, label, start, value, masked) => {
     const end = start + value.length;
     if (overlaps(found, start, end)) return;
@@ -90,7 +97,9 @@ export function findSecrets(text, name) {
   for (const [label, re] of PROVIDERS) {
     re.lastIndex = 0;
     while ((m = re.exec(s))) {
-      if (isPlaceholder(m[0].replace(/^[a-z]+[-_]/i, ''))) continue;
+      const body = m[0].replace(/^[a-z]+[-_]/i, '').replace(/^(?:live|test)_/, ''); // sk_test_… is a working key too
+      // an AWS key ID is all capitals and about 1 in 28 has no digit, so the "YOUR_API_KEY" rule must not apply to it
+      if (isPlaceholder(label === 'AWS access key ID' ? body.toLowerCase() : body)) continue;
       add('api-key', label, m.index, m[0]);
     }
   }
@@ -106,7 +115,7 @@ export function findSecrets(text, name) {
   while ((m = URL_CREDS.exec(s))) {
     const pass = m[3];
     if (isPlaceholder(pass) && pass.length < 12) continue;
-    if (/^(pass|password|pwd|secret)$/i.test(pass)) continue;
+    if (/^(pass|password|pwd|secret|REPLACE_WITH_YOUR_[A-Z_]+)$/i.test(pass)) continue; // the sanitizer's own placeholder
     const start = m.index + m[1].length + 3 + m[2].length + 1;
     add('url-credentials', 'Password inside a URL', start, pass, `${m[1]}://${m[2].slice(0, 2)}…:••••@${m[4]}`);
   }
@@ -116,6 +125,14 @@ export function findSecrets(text, name) {
     const isPass = /pass/i.test(m[2]);
     if (isPlaceholder(value) || (!isPass && !tokenLike(value))) continue;
     add(isPass ? 'password' : 'api-key', isPass ? 'Password' : `Value assigned to "${m[2]}"`, m.index + m[0].length - 1 - value.length, value);
+  }
+  SQL_PASSWORD.lastIndex = 0;
+  while ((m = SQL_PASSWORD.exec(s))) {
+    if (!isPlaceholder(m[1])) add('password', 'Password', m.index + m[0].length - 1 - m[1].length, m[1]);
+  }
+  CURL_USER.lastIndex = 0;
+  while ((m = CURL_USER.exec(s))) {
+    if (!isPlaceholder(m[1]) && !/[${]/.test(m[1])) add('password', 'Password', m.index + m[0].length - m[1].length, m[1]); // $VAR and {{ }} are not fixed values
   }
   QUERY_SECRET.lastIndex = 0;
   while ((m = QUERY_SECRET.exec(s))) {
@@ -127,12 +144,13 @@ export function findSecrets(text, name) {
 
   // Whole value under a secret-looking name: { name: "X-API-Key", value: "…" } or { apiKey: "…" }
   const nm = normName(name);
-  if (nm && !s.startsWith('=') && !s.includes('{{') && !s.includes('\n')) {
-    const trimmed = s.trim();
-    const offset = s.indexOf(trimmed);
+  if (nm && !s.includes('{{') && !s.includes('\n')) {
+    const eq = s.startsWith('=') ? 1 : 0; // "=abc" with no {{ }} is an expression that is still a fixed value
+    const trimmed = s.slice(eq).trim();
+    const offset = s.indexOf(trimmed, eq);
     if (PASSWORD_NAME.test(nm)) {
       if (trimmed.length >= 6 && !isPlaceholder(trimmed) && !overlaps(found, offset, offset + trimmed.length)) add('password', 'Password', offset, trimmed);
-    } else if (SECRET_NAME.test(nm)) {
+    } else if (SECRET_NAME.test(nm) || SECRET_NAME_END.test(nm)) {
       const bare = trimmed.replace(/^(Bearer|Token|Basic|ApiKey|Key)\s+/i, '');
       const start = offset + (trimmed.length - bare.length);
       if (tokenLike(bare) && !isPlaceholder(bare) && !overlaps(found, start, start + bare.length)) {

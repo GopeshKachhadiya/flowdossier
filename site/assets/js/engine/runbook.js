@@ -56,7 +56,7 @@ export function buildSetup(wf, graph, inv) {
     add('Define variables', 'Environment variables are set on the n8n server; n8n variables under Variables in the app. The workflow fails or misbehaves without them.',
       [...inv.envVars.map((e) => `Environment variable ${e.name} (read by ${list(e.nodes, 3)})`), ...inv.vars.map((e) => `n8n variable ${e.name} (read by ${list(e.nodes, 3)})`)]);
   }
-  const subs = inv.subWorkflows.filter((s) => !s.inline);
+  const subs = inv.subWorkflows.filter((s) => !s.inline && !s.self);
   if (subs.length) {
     add('Import the workflows this one calls', 'Import them first, then come back and re-select each one in the calling node, because workflow IDs change on import.',
       subs.map((s) => `${q(s.node)} calls ${s.dynamic ? 'a workflow chosen at run time by an expression' : truncate(s.name || s.id || '(not selected)', 60)}`));
