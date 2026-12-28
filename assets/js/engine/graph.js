@@ -56,7 +56,7 @@ const OP_WORDS = {
 };
 export function opWords(op) {
   if (!op) return 'equals';
-  return OP_WORDS[op] || str(op).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+  return (Object.prototype.hasOwnProperty.call(OP_WORDS, op) && OP_WORDS[op]) || str(op).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
 }
 
 /** Human label for one output of a node. */

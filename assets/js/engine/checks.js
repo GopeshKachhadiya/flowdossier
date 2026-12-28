@@ -3,7 +3,7 @@
 // run(ctx) returns null when the workflow is fine, or { nodes: [names], evidence: [lines] }.
 import { isObj, str, asArray, baseType, walkStrings, hostOf, truncate, plural, severityRank, pathToString } from './util.js';
 import { nodeInfo, isStickyType } from './catalog.js';
-import { scanWorkflow } from './secrets.js';
+import { scanWorkflow, redact } from './secrets.js';
 import { buildInventory } from './inventory.js';
 import { buildGraph } from './graph.js';
 
@@ -187,7 +187,7 @@ export const RULES = [
     detects: 'Enabled Webhook and MCP Server Trigger nodes with no authentication.',
     quiet: 'Webhooks with any authentication, disabled webhooks, and flows that verify a signature with a Crypto (HMAC) node or signature-checking code.',
     run: (ctx) => {
-      const nodes = workNodes(ctx, (n, b) => (b === 'webhook' || b === 'mcpTrigger') && (str(n.parameters.authentication) || 'none') === 'none').filter((n) => {
+      const nodes = workNodes(ctx, (n, b) => (b === 'webhook' || b === 'mcpTrigger') && (str(n.parameters.authentication) || 'none') === 'none' && !(isObj(n.parameters.options) && str(n.parameters.options.ipWhitelist).trim())).filter((n) => {
         const flow = ctx.graph.flows.find((f) => f.entry === n.name);
         if (!flow) return true;
         return !flow.order.some((name) => {
@@ -242,6 +242,8 @@ export const RULES = [
         if (!flows.length) return false;
         return flows.every((f) => {
           const entry = ctx.graph.byName.get(f.entry);
+          // a Wait node that resumes on a webhook call can answer that call through the response node too
+          if (f.order.some((name) => base(ctx.graph.byName.get(name)) === 'wait' && str(ctx.graph.byName.get(name).parameters.responseMode) === 'responseNode')) return false;
           return base(entry) === 'webhook' && ['', 'onReceived', 'lastNode'].includes(str(entry.parameters.responseMode));
         });
       });
@@ -273,8 +275,8 @@ export const RULES = [
     detects: 'Execute Command and SSH nodes whose command contains {{ … }}.',
     quiet: 'Commands that are fixed text.',
     run: (ctx) => {
-      const nodes = workNodes(ctx, (n, b) => (b === 'executeCommand' || (b === 'ssh' && str(n.parameters.resource) !== 'file')) && /\{\{|^=/.test(str(n.parameters.command)));
-      return hit(nodes.map((n) => n.name), nodes.map((n) => `"${n.name}": ${truncate(str(n.parameters.command).replace(/^=/, ''), 90)}`));
+      const nodes = workNodes(ctx, (n, b) => (b === 'executeCommand' || (b === 'ssh' && str(n.parameters.resource) !== 'file')) && /\{\{/.test(str(n.parameters.command)));
+      return hit(nodes.map((n) => n.name), nodes.map((n) => `"${n.name}": ${truncate(redact(str(n.parameters.command).replace(/^=/, '')), 90)}`));
     },
   },
   {
@@ -287,7 +289,7 @@ export const RULES = [
     quiet: 'SSH nodes that only upload or download files, and disabled nodes.',
     run: (ctx) => {
       const nodes = workNodes(ctx, (n, b) => b === 'executeCommand' || (b === 'ssh' && str(n.parameters.resource) !== 'file'));
-      return hit(nodes.map((n) => n.name), nodes.map((n) => `"${n.name}" runs: ${truncate(str(n.parameters.command).replace(/^=/, ''), 80) || '(command not set)'}`));
+      return hit(nodes.map((n) => n.name), nodes.map((n) => `"${n.name}" runs: ${truncate(redact(str(n.parameters.command).replace(/^=/, '')), 80) || '(command not set)'}`));
     },
   },
   {
@@ -300,7 +302,7 @@ export const RULES = [
     quiet: 'Ordinary data-shaping code.',
     run: (ctx) => {
       const pats = [[/\beval\s*\(/, 'eval()'], [/\bnew\s+Function\s*\(/, 'new Function()'], [/child_process/, 'child_process'], [/\b(execSync|spawnSync|execFile|spawn)\s*\(/, 'process execution'],
-        [/require\s*\(\s*['"`](?:node:)?(fs|os|net|vm|http|https|dgram)['"`]\s*\)/, 'built-in module require'], [/\bprocess\.env\b/, 'process.env'], [/\bos\.system\s*\(|\bsubprocess\b|__import__\s*\(/, 'Python process execution']];
+        [/require\s*\(\s*['"`](?:node:)?(fs|os|net|vm|http|https|dgram)['"`]\s*\)/, 'built-in module require'], [/\bprocess\.env\b/, 'process.env'], [/\bos\.system\s*\(|\b(import|from)\s+subprocess\b|\bsubprocess\s*\.|__import__\s*\(/, 'Python process execution']];
       const nodes = []; const ev = [];
       for (const n of workNodes(ctx, (m, b) => CODE_BASES.has(b))) {
         const code = codeOf(n);
@@ -319,7 +321,7 @@ export const RULES = [
     detects: 'fetch(, axios, this.helpers.httpRequest, $http and Python requests/urllib inside code nodes.',
     quiet: 'Code that only transforms items.',
     run: (ctx) => {
-      const re = /\bfetch\s*\(|\baxios\b|helpers\.(httpRequest|request)\w*\s*\(|\$http\b|\brequests\.(get|post|put|delete|patch)\s*\(|\burllib\b/;
+      const re = /\bfetch\s*\(|\baxios\b|helpers\.(httpRequest|request)\w*(\.call)?\s*\(|\$http\b|\brequests\.(get|post|put|delete|patch)\s*\(|\burllib\b/;
       const nodes = workNodes(ctx, (n, b) => CODE_BASES.has(b) && re.test(codeOf(n)));
       return hit(nodes.map((n) => n.name), nodes.map((n) => `"${n.name}" calls the network from code`));
     },
@@ -350,7 +352,7 @@ export const RULES = [
       const guarded = (e) => /\.replace\(\s*\/\[\^|parseInt\(|parseFloat\(|Number\(|\.toFixed\(/.test(e);
       const risky = (n) => (str(n.parameters.query).match(/\{\{[\s\S]*?\}\}/g) || [])
         .filter((e) => /\$json|\$\(|\$node|\$input|\$item|\$fromAI|\$binary/.test(e) && !guarded(e));
-      const nodes = workNodes(ctx, (n, b) => SQL_BASES.has(b) && risky(n).length > 0);
+      const nodes = workNodes(ctx, (n, b) => SQL_BASES.has(b.replace(/Tool$/, '')) && risky(n).length > 0);
       return hit(nodes.map((n) => n.name), nodes.map((n) => {
         const found = risky(n);
         return `"${n.name}" puts ${truncate(found[0].replace(/\s+/g, ' '), 80)} into its SQL text${found.length > 1 ? ` (and ${found.length - 1} more)` : ''}`;
@@ -392,7 +394,7 @@ export const RULES = [
           const val = v.replace(/^=/, '').trim();
           if (!/^http:\/\//i.test(val)) return;
           const host = hostOf(val);
-          if (!host || !host.includes('.') || PRIVATE_HOST.test(host)) return;
+          if (!host || !host.includes('.') || PRIVATE_HOST.test(host) || /^(100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])|169\.254)\./.test(host)) return;
           nodes.push(n.name); ev.push(`"${n.name}" calls http://${host}`);
         });
       }
@@ -412,7 +414,11 @@ export const RULES = [
         if (b !== 'httpRequest' && b !== 'toolHttpRequest') return false;
         const u = str(n.parameters.url).trim();
         if (!/^=\s*\{\{[\s\S]*\}\}\s*$/.test(u) || u.includes('://')) return false;
-        return /\.(body|query|headers|params)\b|chatInput|\[\s*['"](body|query|headers)['"]\s*\]/.test(u);
+        // only the leading term decides the host: {{ $('Config').item.json.baseUrl + '/items/' + $json.body.id }} has a fixed one
+        if (!/\.(body|query|headers|params)\b|chatInput|\[\s*['"](body|query|headers)['"]\s*\]/.test(u.split('+')[0])) return false;
+        // a flow started by a schedule or by hand has no caller: "body" and "headers" there belong to an earlier response
+        const flows = flowsWith(ctx, n.name);
+        return !(flows.length && flows.every((f) => ['scheduleTrigger', 'cron', 'interval', 'manualTrigger', 'start'].includes(entryBase(ctx, f))));
       });
       return hit(nodes.map((n) => n.name), nodes.map((n) => `"${n.name}": ${truncate(str(n.parameters.url).slice(1), 80)}`));
     },
@@ -583,8 +589,8 @@ export const RULES = [
         const info = nodeInfo(n.type);
         const defaults = new Set([info.label, ...(DEFAULT_ALIASES[info.base] || [])].map((s) => s.toLowerCase()));
         const name = n.name.trim().toLowerCase();
-        const m = /^(.*?)\s?(\d+)$/.exec(name);
-        if (m && defaults.has(m[1].trim())) numbered.push(n.name);
+        const m = /^(.*?)(\d+)$/.exec(name); // n8n numbers copies without a space; "Wait 30" or "Limit 10" is a chosen name
+        if (m && defaults.has(m[1])) numbered.push(n.name);
         else if (GENERIC_CORE.has(info.base) && defaults.has(name)) bare.push(n.name);
       }
       const nodes = numbered.concat(bare.length >= 2 ? bare : []);
@@ -639,7 +645,8 @@ export const RULES = [
     detects: 'Execute Workflow and workflow tool nodes that point at another workflow by ID, file or URL.',
     quiet: 'Workflows with no such nodes, and sub-workflows defined inline in the node.',
     run: (ctx) => {
-      const rows = ctx.inv.subWorkflows.filter((s) => !s.inline);
+      // {{ $workflow.id }} is this same workflow calling itself: nothing outside the file is needed
+      const rows = ctx.inv.subWorkflows.filter((s) => !s.inline && !/^=\s*\{\{\s*\$workflow\.id\s*\}\}\s*$/.test(s.id));
       return hit(rows.map((s) => s.node), rows.map((s) => `"${s.node}" calls ${s.dynamic ? 'a workflow chosen by an expression' : `workflow ${truncate(s.name || s.id || '(not selected)', 50)}`}`));
     },
   },
@@ -716,7 +723,9 @@ export const RULES = [
         if (b !== 'scheduleTrigger') return false;
         const rules = isObj(n.parameters.rule) ? asArray(n.parameters.rule.interval) : [];
         if (!rules.length) return true; // default rule: every day
-        return rules.some((r) => !isObj(r) || !['seconds', 'minutes', 'hours'].includes(str(r.field) || 'days'));
+        // a cron rule with * for hour, day, month and weekday only repeats within the hour
+        const everyHour = (r) => str(r.field) === 'cronExpression' && /^(\S+\s+){1,2}\*(\s+[*?]){3}$/.test(str(r.expression).trim());
+        return rules.some((r) => !isObj(r) || !(['seconds', 'minutes', 'hours'].includes(str(r.field) || 'days') || everyHour(r)));
       });
       return hit(nodes.map((n) => n.name), []);
     },
@@ -836,7 +845,7 @@ export function runChecks(wf, graph, inventory, hits) {
     if (!res) continue;
     findings.push({
       id: rule.id, severity: rule.severity, group: rule.group, title: rule.title, summary: rule.summary, why: rule.why, fix: rule.fix,
-      nodes: res.nodes, evidence: res.evidence.slice(0, 25), more: Math.max(0, res.evidence.length - 25),
+      nodes: res.nodes, evidence: res.evidence.slice(0, 25).map((e) => redact(e)), more: Math.max(0, res.evidence.length - 25),
     });
   }
   findings.sort((a, b) => severityRank(a.severity) - severityRank(b.severity));

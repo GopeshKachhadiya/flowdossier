@@ -1,5 +1,5 @@
 // Schedules in words: cron expressions, Schedule Trigger rules, legacy Cron and Interval nodes.
-import { isObj, str, asArray, baseType, joinList } from './util.js';
+import { isObj, str, asArray, baseType, joinList, isExpression } from './util.js';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DAY_ABBR = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
@@ -56,15 +56,16 @@ export function cronToWords(expr) {
   let time;
   const secField = sec == null ? null : field(sec, null, 0, 59);
   if (sec != null && !secField) return fallback;
-  if (secField && secField.step && fMi.any && fHo.any) time = `every ${secField.step} seconds`;
+  if (secField && secField.step && fMi.any && fHo.any) time = every(secField.step, 'second');
   else if (secField && secField.any && fMi.any && fHo.any) time = 'every second';
+  else if (secField && !(secField.list && secField.list.length === 1)) return fallback; // runs many times within the minute
   else if (fMi.any && fHo.any) time = 'every minute';
   else if (fMi.step && fHo.any) time = fMi.step === 1 ? 'every minute' : `every ${fMi.step} minutes`;
   else if (fMi.step && (fHo.range || fHo.list)) {
     const hours = fHo.range ? `between ${hhmm(fHo.range[0], 0)} and ${hhmm(fHo.range[1], 59)}` : `during the hours ${joinList(fHo.list.map((h) => pad(h)))}`;
-    time = `every ${fMi.step} minutes ${hours}`;
+    time = `${every(fMi.step, 'minute')} ${hours}`;
   } else if (fMi.list && fMi.list.length === 1 && fHo.any) time = `every hour at minute ${fMi.list[0]}`;
-  else if (fMi.list && fMi.list.length === 1 && fHo.step) time = `every ${fHo.step} hours at minute ${fMi.list[0]}`;
+  else if (fMi.list && fMi.list.length === 1 && fHo.step) time = `${every(fHo.step, 'hour')} at minute ${fMi.list[0]}`;
   else if (fMi.list && fMi.list.length === 1 && fHo.list) time = `at ${joinList(fHo.list.map((h) => hhmm(h, fMi.list[0])))}`;
   else if (fMi.list && fMi.list.length === 1 && fHo.range) time = `every hour from ${hhmm(fHo.range[0], fMi.list[0])} to ${hhmm(fHo.range[1], fMi.list[0])}`;
   else if (fMi.list && fMi.list.length > 1 && fHo.list && fHo.list.length === 1) time = `at ${joinList(fMi.list.map((m) => hhmm(fHo.list[0], m)))}`;
@@ -102,6 +103,7 @@ function ruleToWords(r) {
   if (!isObj(r)) return 'every day at 00:00';
   const f = str(r.field) || 'days';
   if (f === 'cronExpression') return cronToWords(r.expression);
+  if (Object.values(r).some(isExpression)) return 'at times set by an expression';
   if (f === 'seconds') return every(n(r.secondsInterval, 30), 'second');
   if (f === 'minutes') return every(n(r.minutesInterval, 5), 'minute');
   if (f === 'hours') return `${every(n(r.hoursInterval, 1), 'hour')} at minute ${n(r.triggerAtMinute, 0)}`;

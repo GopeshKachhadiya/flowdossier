@@ -5,7 +5,8 @@ const $ = (sel) => document.querySelector(sel);
 const show = (id) => { for (const el of document.querySelectorAll('[data-state]')) el.hidden = el.dataset.state !== id; document.documentElement.dataset.ready = id; };
 
 async function start() {
-  const fragment = decodeURIComponent(location.hash.slice(1));
+  let fragment = location.hash.slice(1);
+  try { fragment = decodeURIComponent(fragment); } catch { /* a broken % sequence: use the text as it is */ }
   let code = '';
   if (fragment) {
     const res = await unlock(fragment);

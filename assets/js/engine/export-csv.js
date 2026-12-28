@@ -2,9 +2,10 @@
 const HEAD = ['workflow', 'severity', 'check', 'title', 'nodes', 'why_it_matters', 'how_to_fix', 'evidence'];
 
 function cell(v) {
-  let s = String(v == null ? '' : v).replace(/\r?\n/g, ' ');
+  // a lone carriage return is a row break for spreadsheet apps too
+  let s = String(v == null ? '' : v).replace(/\r\n?|\n/g, ' ');
   // spreadsheet apps run cells that start with these characters as formulas
-  if (/^[=+\-@\t]/.test(s)) s = `'${s}`;
+  if (/^\s*[=+\-@]|^\t/.test(s)) s = `'${s}`;
   return /[",]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
