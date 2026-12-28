@@ -91,6 +91,18 @@ export function rlRaw(v) {
 /**
  * Render a parameter value for prose: literals are quoted, expressions are shown as code.
  */
+/** Words for an expression that only reads one value, so the common case reads like a sentence. */
+function simpleRef(body) {
+  const path = '((?:\\.[A-Za-z_$][\\w$]*)+)';
+  let m = body.match(new RegExp(`^\\{\\{\\s*\\$json${path}\\s*\\}\\}$`));
+  if (m) return `the incoming \`${m[1].slice(1)}\` field`;
+  m = body.match(/^\{\{\s*\$env\.([A-Za-z_]\w*)\s*\}\}$/);
+  if (m) return `the environment variable \`${m[1]}\``;
+  m = body.match(new RegExp(`^\\{\\{\\s*\\$(?:\\(\\s*|node\\[\\s*)(['"])([^'"]+)\\1\\s*[\\])](?:\\.item|\\.first\\(\\)|\\.last\\(\\))?\\.json${path}\\s*\\}\\}$`));
+  if (m) return `the \`${m[3].slice(1)}\` field from "${truncate(m[2], 40)}"`;
+  return '';
+}
+
 export function show(v, max = 70) {
   if (v == null || v === '') return '';
   if (isObj(v) && ('value' in v || 'cachedResultName' in v)) {
@@ -105,7 +117,7 @@ export function show(v, max = 70) {
   if (v.startsWith('=')) {
     const body = v.slice(1).trim();
     if (!body) return '';
-    return `the expression \`${truncate(body, max)}\``;
+    return simpleRef(body) || `the expression \`${truncate(body, max)}\``;
   }
   if (v.includes('{{')) return `\`${truncate(v, max)}\``;
   return `"${truncate(v, max)}"`;

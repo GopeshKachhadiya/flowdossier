@@ -111,7 +111,7 @@ test('output labels and condition wording', () => {
   assert.equal(outputLabel({ type: 'n8n-nodes-base.if', parameters: {} }, 1, 2), 'false');
   assert.equal(opWords('notEquals'), 'does not equal');
   assert.equal(opWords('somethingNew'), 'something new');
-  assert.equal(conditionText({ leftValue: '={{ $json.ok }}', rightValue: false, operator: { type: 'boolean', operation: 'true', singleValue: true } }), 'the expression `{{ $json.ok }}` is true');
+  assert.equal(conditionText({ leftValue: '={{ $json.ok }}', rightValue: false, operator: { type: 'boolean', operation: 'true', singleValue: true } }), 'the incoming `ok` field is true');
   assert.match(conditionText({ leftValue: '={{ $json.n }}', rightValue: 5, operator: { type: 'number', operation: 'gt' } }), /is greater than 5$/);
 });
 

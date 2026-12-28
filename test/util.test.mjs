@@ -32,7 +32,11 @@ test('expressions and resource locators', () => {
   assert.equal(u.rlValue({ __rl: true, value: 'abc', cachedResultName: 'My Sheet' }), 'My Sheet');
   assert.equal(u.rlRaw({ __rl: true, value: 'abc', cachedResultName: 'My Sheet' }), 'abc');
   assert.equal(u.rlValue('x'), 'x');
-  assert.match(u.show('={{ $json.a }}'), /^the expression `/);
+  assert.equal(u.show('={{ $json.a }}'), 'the incoming `a` field');
+  assert.equal(u.show('={{ $env.API_BASE }}'), 'the environment variable `API_BASE`');
+  assert.equal(u.show('={{ $("Get user").item.json.profile.email }}'), 'the `profile.email` field from "Get user"');
+  assert.match(u.show('={{ $json.a.trim() }}'), /^the expression `/);
+  assert.match(u.show('=Hello {{ $json.a }}'), /^the expression `/);
   assert.equal(u.show('hello'), '"hello"');
   assert.equal(u.show(''), '');
   assert.equal(u.show({ __rl: true, value: 'id1', cachedResultName: 'Leads' }), '"Leads"');
