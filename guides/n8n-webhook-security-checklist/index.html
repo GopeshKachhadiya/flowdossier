@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>n8n webhook security checklist | FlowDossier</title>
+<meta name="description" content="A webhook is a public URL that runs your workflow. Ten things to check before one goes live: authentication, input, responses and what happens when it is abused.">
+<link rel="canonical" href="https://gopeshkachhadiya.github.io/flowdossier/guides/n8n-webhook-security-checklist/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FlowDossier">
+<meta property="og:title" content="n8n webhook security checklist | FlowDossier">
+<meta property="og:description" content="A webhook is a public URL that runs your workflow. Ten things to check before one goes live: authentication, input, responses and what happens when it is abused.">
+<meta property="og:url" content="https://gopeshkachhadiya.github.io/flowdossier/guides/n8n-webhook-security-checklist/">
+<meta property="og:image" content="https://gopeshkachhadiya.github.io/flowdossier/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FlowDossier: Client-ready handover documents for n8n workflows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171511" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+<div class="wrap">
+<a class="brand" href="../../"><svg class="mark" viewBox="0 0 32 32" focusable="false" aria-hidden="true"><path class="mark-back" d="M3.5 8.5a2 2 0 0 1 2-2h7l3 3.5h11a2 2 0 0 1 2 2v13.5a2 2 0 0 1-2 2h-21a2 2 0 0 1-2-2z"/><path class="mark-sheet" d="M8 13.5h16v10.5H8z"/><path class="mark-line" d="M11 17h10M11 20.5h6.5"/></svg><span>FlowDossier</span></a>
+<nav aria-label="Site">
+<ul class="site-nav"><li><a href="../../">Tool</a></li><li><a href="../../checks/">Checks</a></li><li><a href="../../guides/" aria-current="page">Guides</a></li><li><a href="../../#pricing">Pricing</a></li><li><a href="../../#unlock" data-open="pro"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 11h11A1.5 1.5 0 0 1 19 12.5v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-6A1.5 1.5 0 0 1 6.5 11z M8 11V8a4 4 0 0 1 7.5-2"/></svg><span data-pro-label>Unlock Pro</span></a></li></ul>
+</nav>
+</div>
+</header>
+<main id="main" class="doc wrap">
+<ol class="crumbs" aria-label="Breadcrumb"><li><a href="../../">FlowDossier</a></li><li><a href="../">Guides</a></li><li aria-current="page">n8n webhook security checklist</li></ol>
+<article class="doc-body">
+<p class="label">Guide</p>
+<h1>n8n webhook security checklist</h1>
+<p class="lede">Anyone who learns a webhook URL can call it. Treat every Webhook node as a small public API and check it the way you would check one.</p>
+<h2>Who is allowed to call it</h2>
+<ul class="checklist">
+<li><strong>Authentication is on.</strong> The Webhook node supports Basic Auth, Header Auth and JWT Auth. &quot;None&quot; is right only for a URL that is meant to be public. See <a href="../../checks/webhook-no-auth/">webhook without authentication</a>.</li>
+<li><strong>Signed senders are verified.</strong> Services such as Stripe or GitHub sign each request. Compare the signature in a Code node before you act on the body; a secret path is not a signature.</li>
+<li><strong>The secret is in a credential</strong>, not in the path and not in a query parameter. URLs are written to logs along the whole route.</li>
+<li><strong>Only the methods you need are accepted.</strong> A webhook that takes POST should not also answer GET.</li>
+<li><strong>Chat and form triggers are checked too.</strong> A public chat trigger wired to an AI model spends your money for anyone who finds it. See <a href="../../checks/public-chat-no-auth/">public chat without authentication</a>.</li>
+</ul>
+<h2>What comes in</h2>
+<p>The body, headers and query of a request are written by the caller. Nothing in them is trustworthy until you have checked it.</p>
+<ul class="checklist">
+<li><strong>Required fields are checked first</strong>, and the workflow stops with a clear answer when one is missing.</li>
+<li><strong>Input never goes straight into a command or a query.</strong> Use query parameters for SQL and avoid building shell commands from request data. See <a href="../../checks/sql-expression-interpolation/">SQL built from expressions</a> and <a href="../../checks/shell-command-injection/">command built from input</a>.</li>
+<li><strong>Input never chooses the address of an outgoing call</strong> unless you compare it against a list of allowed hosts. See <a href="../../checks/http-url-from-input/">request URL taken from input</a>.</li>
+<li><strong>Input given to an AI agent with tools is treated as hostile.</strong> See <a href="../../checks/agent-tools-untrusted-input/">agent tools and untrusted input</a>.</li>
+</ul>
+<h2>What goes out</h2>
+<ul class="checklist">
+<li><strong>The caller always gets an answer.</strong> If the node is set to respond with a Respond to Webhook node, every branch has to reach one, or callers wait until they time out. See <a href="../../checks/webhook-response-missing/">webhook response missing</a>.</li>
+<li><strong>Errors do not leak details.</strong> Answer with a short message and a status code; keep stack traces and upstream error bodies in the execution log.</li>
+<li><strong>Slow work happens after the answer.</strong> Respond first, then process, if the sender retries on a timeout.</li>
+</ul>
+<h2>When it is abused or fails</h2>
+<ul class="checklist">
+<li><strong>Repeated deliveries do no harm.</strong> Senders retry. Use an ID from the request to skip one you have already handled.</li>
+<li><strong>There is a limit somewhere.</strong> n8n does not rate-limit webhooks; a reverse proxy or the sender's own settings has to.</li>
+<li><strong>Failures reach a person.</strong> Set an error workflow. See <a href="../../checks/no-error-workflow/">no error workflow</a>.</li>
+<li><strong>The test URL is not the one in production.</strong> The test URL only answers while the editor is listening. See <a href="../../checks/test-webhook-url/">test webhook URL in use</a>.</li>
+</ul>
+<div class="callout"><p>To see which of these apply to a workflow you already have, <a href="../../">drop its export into FlowDossier</a>. The checks run on the file in your browser.</p></div>
+<div class="callout">
+<p>FlowDossier produces the walkthrough, setup checklist, findings and runbook for a workflow from its export file. It runs in your browser; the file is not uploaded.</p>
+<div class="cta-row"><a class="btn btn-primary" href="../../"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8H12L10 5.5H4.5A1.5 1.5 0 0 0 3 7z"/></svg>Check a workflow</a><a class="btn" href="../../checks/">All 48 checks</a></div>
+</div>
+<h2>Checks mentioned in this guide</h2>
+<ul class="index-list">
+<li><a href="../../checks/webhook-no-auth/"><span class="sev sev-high">high</span><span><strong>Webhook accepts calls from anyone</strong><span class="sum">A Webhook or MCP trigger has authentication set to &quot;None&quot;.</span></span></a></li>
+<li><a href="../../checks/public-chat-no-auth/"><span class="sev sev-medium">medium</span><span><strong>Public chat is open to everyone</strong><span class="sum">A Chat Trigger is published publicly without authentication.</span></span></a></li>
+<li><a href="../../checks/webhook-response-missing/"><span class="sev sev-high">high</span><span><strong>Webhook waits for a response node that is not there</strong><span class="sum">A Webhook is set to respond &quot;Using Respond to Webhook node&quot;, but its flow has no such node.</span></span></a></li>
+<li><a href="../../checks/respond-node-unused/"><span class="sev sev-medium">medium</span><span><strong>Respond to Webhook node has no effect</strong><span class="sum">A Respond to Webhook node sits in a flow whose Webhook answers in another way.</span></span></a></li>
+<li><a href="../../checks/test-webhook-url/"><span class="sev sev-medium">medium</span><span><strong>Test webhook URL used in a node</strong><span class="sum">A parameter contains an n8n test URL (/webhook-test/ or /form-test/).</span></span></a></li>
+<li><a href="../../checks/http-url-from-input/"><span class="sev sev-medium">medium</span><span><strong>Request URL comes from incoming data</strong><span class="sum">An HTTP Request node takes its whole URL from data sent by the caller.</span></span></a></li>
+</ul>
+<h2>More guides</h2>
+<ul>
+<li><a href="../client-handover-checklist/">n8n client handover checklist</a></li>
+<li><a href="../how-to-document-an-n8n-workflow/">How to document an n8n workflow</a></li>
+<li><a href="../share-n8n-workflow-safely/">Sharing an n8n workflow safely</a></li>
+<li><a href="../n8n-workflow-audit-checklist/">n8n workflow audit checklist</a></li>
+<li><a href="../what-a-client-needs-to-run-an-n8n-workflow/">What a client needs to run an n8n workflow</a></li>
+</ul>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap">
+<div class="foot-cols">
+<div><h2>Tool</h2><ul>
+<li><a href="../../">Make a dossier</a></li>
+<li><a href="../../#pricing">Pricing</a></li>
+<li><a href="../../#unlock" data-open="pro">Unlock Pro</a></li>
+</ul></div>
+<div><h2>Reference</h2><ul>
+<li><a href="../../checks/">All 48 checks</a></li>
+<li><a href="../../guides/">Guides</a></li>
+</ul></div>
+<div><h2>Project</h2><ul>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier" rel="noopener">Source code</a></li>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier/issues" rel="noopener">Support and bug reports</a></li>
+<li><a href="https://whop.com/vyntr/flowdossier-pro/" rel="noopener">Affiliates earn 30% per sale through Whop</a></li>
+</ul></div>
+<div><h2>Small print</h2><ul>
+<li><a href="../../privacy/">Privacy</a></li>
+<li><a href="../../terms/">Terms and refunds</a></li>
+</ul></div>
+</div>
+<div class="foot-note">
+<p>Not affiliated with or endorsed by n8n GmbH.</p>
+<p>Built by <a href="https://github.com/GopeshKachhadiya" rel="noopener">GopeshKachhadiya</a></p>
+</div>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>n8n workflow checks: all 48 rules | FlowDossier</title>
+<meta name="description" content="The 48 checks FlowDossier runs on an n8n workflow export, grouped by topic: secrets, webhooks, error handling, structure, outgoing calls, loops, AI and dependencies.">
+<link rel="canonical" href="https://gopeshkachhadiya.github.io/flowdossier/checks/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FlowDossier">
+<meta property="og:title" content="n8n workflow checks: all 48 rules | FlowDossier">
+<meta property="og:description" content="The 48 checks FlowDossier runs on an n8n workflow export, grouped by topic: secrets, webhooks, error handling, structure, outgoing calls, loops, AI and dependencies.">
+<meta property="og:url" content="https://gopeshkachhadiya.github.io/flowdossier/checks/">
+<meta property="og:image" content="https://gopeshkachhadiya.github.io/flowdossier/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FlowDossier: Client-ready handover documents for n8n workflows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171511" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+<div class="wrap">
+<a class="brand" href="../"><svg class="mark" viewBox="0 0 32 32" focusable="false" aria-hidden="true"><path class="mark-back" d="M3.5 8.5a2 2 0 0 1 2-2h7l3 3.5h11a2 2 0 0 1 2 2v13.5a2 2 0 0 1-2 2h-21a2 2 0 0 1-2-2z"/><path class="mark-sheet" d="M8 13.5h16v10.5H8z"/><path class="mark-line" d="M11 17h10M11 20.5h6.5"/></svg><span>FlowDossier</span></a>
+<nav aria-label="Site">
+<ul class="site-nav"><li><a href="../">Tool</a></li><li><a href="../checks/" aria-current="page">Checks</a></li><li><a href="../guides/">Guides</a></li><li><a href="../#pricing">Pricing</a></li><li><a href="../#unlock" data-open="pro"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 11h11A1.5 1.5 0 0 1 19 12.5v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-6A1.5 1.5 0 0 1 6.5 11z M8 11V8a4 4 0 0 1 7.5-2"/></svg><span data-pro-label>Unlock Pro</span></a></li></ul>
+</nav>
+</div>
+</header>
+<main id="main" class="doc wrap">
+<ol class="crumbs" aria-label="Breadcrumb"><li><a href="../">FlowDossier</a></li><li aria-current="page">Checks</li></ol>
+<div class="doc-body">
+<p class="label">Reference</p>
+<h1>The 48 checks</h1>
+<p class="lede">Every rule FlowDossier runs on a workflow export, in the open: what it looks for, why it matters, how to fix it, and what it deliberately leaves alone.</p>
+<p><span class="sev sev-high">high</span> 9 &nbsp; <span class="sev sev-medium">medium</span> 20 &nbsp; <span class="sev sev-low">low</span> 15 &nbsp; <span class="sev sev-info">info</span> 4</p>
+<p>The checks read the export file only. They cannot see credentials, servers or how a workflow behaves when it runs, so they are a review aid and not a security audit.</p>
+</div>
+<section class="index-group" aria-labelledby="g-secrets-and-data">
+<h2 id="g-secrets-and-data">Secrets and data</h2>
+<ul class="index-list">
+<li><a href="hardcoded-api-key/"><span class="sev sev-high">high</span><span><strong>API key or token written into a node</strong><span class="sum">A node parameter contains what looks like a live API key, bearer token or webhook secret.</span></span></a></li>
+<li><a href="hardcoded-password/"><span class="sev sev-high">high</span><span><strong>Password written into a node</strong><span class="sum">A password is stored as plain text in a parameter or inside a connection URL.</span></span></a></li>
+<li><a href="hardcoded-private-key/"><span class="sev sev-high">high</span><span><strong>Private key pasted into a node</strong><span class="sum">A PEM private key block sits in a parameter or a sticky note.</span></span></a></li>
+<li><a href="pinned-data/"><span class="sev sev-medium">medium</span><span><strong>Pinned test data is saved in the workflow</strong><span class="sum">One or more nodes carry pinned output data inside the workflow file.</span></span></a></li>
+<li><a href="personal-data-literal/"><span class="sev sev-low">low</span><span><strong>Email address or phone number written into a node</strong><span class="sum">Real-looking email addresses or phone numbers are typed directly into parameters.</span></span></a></li>
+<li><a href="credential-ids-embedded/"><span class="sev sev-info">info</span><span><strong>Credential references point at your instance</strong><span class="sum">Nodes refer to credentials by the internal ID and name used on the instance the workflow was exported from.</span></span></a></li>
+</ul>
+</section>
+<section class="index-group" aria-labelledby="g-webhooks-and-entry-points">
+<h2 id="g-webhooks-and-entry-points">Webhooks and entry points</h2>
+<ul class="index-list">
+<li><a href="webhook-no-auth/"><span class="sev sev-high">high</span><span><strong>Webhook accepts calls from anyone</strong><span class="sum">A Webhook or MCP trigger has authentication set to &quot;None&quot;.</span></span></a></li>
+<li><a href="public-chat-no-auth/"><span class="sev sev-medium">medium</span><span><strong>Public chat is open to everyone</strong><span class="sum">A Chat Trigger is published publicly without authentication.</span></span></a></li>
+<li><a href="webhook-response-missing/"><span class="sev sev-high">high</span><span><strong>Webhook waits for a response node that is not there</strong><span class="sum">A Webhook is set to respond &quot;Using Respond to Webhook node&quot;, but its flow has no such node.</span></span></a></li>
+<li><a href="respond-node-unused/"><span class="sev sev-medium">medium</span><span><strong>Respond to Webhook node has no effect</strong><span class="sum">A Respond to Webhook node sits in a flow whose Webhook answers in another way.</span></span></a></li>
+<li><a href="test-webhook-url/"><span class="sev sev-medium">medium</span><span><strong>Test webhook URL used in a node</strong><span class="sum">A parameter contains an n8n test URL (/webhook-test/ or /form-test/).</span></span></a></li>
+</ul>
+</section>
+<section class="index-group" aria-labelledby="g-code-and-commands">
+<h2 id="g-code-and-commands">Code and commands</h2>
+<ul class="index-list">
+<li><a href="shell-command-injection/"><span class="sev sev-high">high</span><span><strong>Shell command is built from workflow data</strong><span class="sum">An Execute Command or SSH node puts an expression inside the command line.</span></span></a></li>
+<li><a href="shell-command-node/"><span class="sev sev-medium">medium</span><span><strong>Workflow runs shell commands</strong><span class="sum">The workflow uses an Execute Command or SSH node.</span></span></a></li>
+<li><a href="code-risky-calls/"><span class="sev sev-medium">medium</span><span><strong>Code node uses risky calls</strong><span class="sum">Custom code evaluates strings as code, starts processes, touches the file system or reads server environment variables.</span></span></a></li>
+<li><a href="code-hidden-http/"><span class="sev sev-low">low</span><span><strong>Code node makes its own network calls</strong><span class="sum">Custom code calls external services directly instead of through an HTTP Request node.</span></span></a></li>
+<li><a href="large-code-node/"><span class="sev sev-low">low</span><span><strong>Very large Code node</strong><span class="sum">A Code node holds more than 100 lines.</span></span></a></li>
+<li><a href="sql-expression-interpolation/"><span class="sev sev-high">high</span><span><strong>SQL query is built by pasting in data</strong><span class="sum">A database node inserts workflow data straight into the SQL text with {{ … }}.</span></span></a></li>
+</ul>
+</section>
+<section class="index-group" aria-labelledby="g-outgoing-calls">
+<h2 id="g-outgoing-calls">Outgoing calls</h2>
+<ul class="index-list">
+<li><a href="ssl-verification-disabled/"><span class="sev sev-medium">medium</span><span><strong>TLS certificate checks are turned off</strong><span class="sum">A node is set to ignore SSL/TLS certificate problems.</span></span></a></li>
+<li><a href="plain-http/"><span class="sev sev-medium">medium</span><span><strong>Request sent over unencrypted http://</strong><span class="sum">A node calls a public address with http:// instead of https://.</span></span></a></li>
+<li><a href="http-url-from-input/"><span class="sev sev-medium">medium</span><span><strong>Request URL comes from incoming data</strong><span class="sum">An HTTP Request node takes its whole URL from data sent by the caller.</span></span></a></li>
+<li><a href="http-no-retry/"><span class="sev sev-low">low</span><span><strong>HTTP Request without retry or error handling</strong><span class="sum">HTTP Request nodes stop the whole run on the first network hiccup.</span></span></a></li>
+<li><a href="http-no-timeout/"><span class="sev sev-info">info</span><span><strong>HTTP Request without a timeout</strong><span class="sum">HTTP Request nodes use the default timeout, which is several minutes.</span></span></a></li>
+</ul>
+</section>
+<section class="index-group" aria-labelledby="g-failure-handling">
+<h2 id="g-failure-handling">Failure handling</h2>
+<ul class="index-list">
+<li><a href="no-error-workflow/"><span class="sev sev-medium">medium</span><span><strong>No error workflow is set</strong><span class="sum">When this workflow fails in production, nobody is told.</span></span></a></li>
+<li><a href="continue-on-fail/"><span class="sev sev-medium">medium</span><span><strong>Errors are silently ignored</strong><span class="sum">A node is set to continue when it fails, passing the error along as if it were normal data.</span></span></a></li>
+<li><a href="error-output-unconnected/"><span class="sev sev-medium">medium</span><span><strong>Error output leads nowhere</strong><span class="sum">A node sends failures to its error output, but nothing is connected to it.</span></span></a></li>
+<li><a href="error-executions-not-saved/"><span class="sev sev-medium">medium</span><span><strong>Failed executions are not saved</strong><span class="sum">The workflow is set to keep no data for failed runs.</span></span></a></li>
+</ul>
+</section>
+<section class="index-group" aria-labelledby="g-structure">
+<h2 id="g-structure">Structure</h2>
+<ul class="index-list">
+<li><a href="broken-expression-reference/"><span class="sev sev-high">high</span><span><strong>Expression refers to a node that does not exist</strong><span class="sum">An expression or Code node reads data from a node name that is not in the workflow.</span></span></a></li>
+<li><a href="broken-connection/"><span class="sev sev-medium">medium</span><span><strong>Connection points at a missing node</strong><span class="sum">The connections section mentions a node that is not in the nodes list.</span></span></a></li>
+<li><a href="duplicate-node-name/"><span class="sev sev-medium">medium</span><span><strong>Two nodes share one name</strong><span class="sum">More than one node has the same name.</span></span></a></li>
+<li><a href="orphan-node/"><span class="sev sev-low">low</span><span><strong>Node is not connected to anything</strong><span class="sum">A node sits on the canvas with no connections.</span></span></a></li>
+<li><a href="unreachable-node/"><span class="sev sev-low">low</span><span><strong>Nodes that no trigger can reach</strong><span class="sum">A connected group of nodes has no path from any trigger.</span></span></a></li>
+<li><a href="disabled-node/"><span class="sev sev-low">low</span><span><strong>Disabled nodes left in the workflow</strong><span class="sum">Some nodes are switched off.</span></span></a></li>
+<li><a href="default-node-name/"><span class="sev sev-low">low</span><span><strong>Nodes still have default names</strong><span class="sum">Nodes are called things like &quot;HTTP Request1&quot; or &quot;Code2&quot;.</span></span></a></li>
+<li><a href="no-documentation/"><span class="sev sev-low">low</span><span><strong>Large workflow with no notes</strong><span class="sum">The workflow has ten or more nodes and not a single sticky note or node note.</span></span></a></li>
+<li><a href="deprecated-node/"><span class="sev sev-low">low</span><span><strong>Legacy node types in use</strong><span class="sum">The workflow uses node types that n8n has replaced.</span></span></a></li>
+</ul>
+</section>
+<section class="index-group" aria-labelledby="g-dependencies">
+<h2 id="g-dependencies">Dependencies</h2>
+<ul class="index-list">
+<li><a href="community-node/"><span class="sev sev-medium">medium</span><span><strong>Community nodes are required</strong><span class="sum">The workflow uses nodes that do not ship with n8n.</span></span></a></li>
+<li><a href="sub-workflow-dependency/"><span class="sev sev-medium">medium</span><span><strong>Depends on other workflows</strong><span class="sum">The workflow calls other workflows that are not part of this file.</span></span></a></li>
+<li><a href="env-variables-required/"><span class="sev sev-low">low</span><span><strong>Needs environment variables on the server</strong><span class="sum">Expressions read $env values that must exist on the n8n host.</span></span></a></li>
+</ul>
+</section>
+<section class="index-group" aria-labelledby="g-loops-waits-and-schedules">
+<h2 id="g-loops-waits-and-schedules">Loops, waits and schedules</h2>
+<ul class="index-list">
+<li><a href="loop-no-exit/"><span class="sev sev-high">high</span><span><strong>Loop with no way out</strong><span class="sum">Nodes are connected in a circle and nothing in the circle can stop it.</span></span></a></li>
+<li><a href="loop-not-closed/"><span class="sev sev-medium">medium</span><span><strong>Loop Over Items never loops back</strong><span class="sum">A Loop Over Items (Split In Batches) node has a loop branch that does not return to it.</span></span></a></li>
+<li><a href="long-wait/"><span class="sev sev-low">low</span><span><strong>Long or open-ended Wait</strong><span class="sum">A Wait node pauses for a day or more, or waits for a call with no time limit.</span></span></a></li>
+<li><a href="schedule-no-timezone/"><span class="sev sev-low">low</span><span><strong>Schedule without a workflow timezone</strong><span class="sum">The workflow runs at set times of day but has no timezone of its own.</span></span></a></li>
+</ul>
+</section>
+<section class="index-group" aria-labelledby="g-ai">
+<h2 id="g-ai">AI</h2>
+<ul class="index-list">
+<li><a href="ai-no-output-limit/"><span class="sev sev-low">low</span><span><strong>AI model has no output limit</strong><span class="sum">A language model node sets no maximum number of output tokens.</span></span></a></li>
+<li><a href="agent-tools-untrusted-input/"><span class="sev sev-medium">medium</span><span><strong>AI agent with tools reads untrusted input</strong><span class="sum">An agent that can call tools is driven by text from outside (a webhook, form, public chat, email or messaging app).</span></span></a></li>
+</ul>
+</section>
+<section class="index-group" aria-labelledby="g-running-state">
+<h2 id="g-running-state">Running state</h2>
+<ul class="index-list">
+<li><a href="no-trigger/"><span class="sev sev-medium">medium</span><span><strong>Workflow has no trigger</strong><span class="sum">There is no trigger node, so nothing starts the workflow.</span></span></a></li>
+<li><a href="manual-only/"><span class="sev sev-info">info</span><span><strong>Runs only when started by hand</strong><span class="sum">The only trigger is the manual one.</span></span></a></li>
+<li><a href="inactive-workflow/"><span class="sev sev-info">info</span><span><strong>Workflow was exported while inactive</strong><span class="sum">The export says the workflow is switched off.</span></span></a></li>
+<li><a href="caller-policy-any/"><span class="sev sev-low">low</span><span><strong>Any workflow may call this sub-workflow</strong><span class="sum">The sub-workflow accepts calls from every workflow on the instance.</span></span></a></li>
+</ul>
+</section>
+<div class="callout">
+<p>Drop a workflow export into the tool to see which of these apply to it. It runs in your browser; the file is not uploaded.</p>
+<div class="cta-row"><a class="btn btn-primary" href="../"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8H12L10 5.5H4.5A1.5 1.5 0 0 0 3 7z"/></svg>Check a workflow</a><a class="btn" href="../checks/">All 48 checks</a></div>
+</div>
+</main>
+<footer class="site-foot">
+<div class="wrap">
+<div class="foot-cols">
+<div><h2>Tool</h2><ul>
+<li><a href="../">Make a dossier</a></li>
+<li><a href="../#pricing">Pricing</a></li>
+<li><a href="../#unlock" data-open="pro">Unlock Pro</a></li>
+</ul></div>
+<div><h2>Reference</h2><ul>
+<li><a href="../checks/">All 48 checks</a></li>
+<li><a href="../guides/">Guides</a></li>
+</ul></div>
+<div><h2>Project</h2><ul>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier" rel="noopener">Source code</a></li>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier/issues" rel="noopener">Support and bug reports</a></li>
+<li><a href="https://whop.com/vyntr/flowdossier-pro/" rel="noopener">Affiliates earn 30% per sale through Whop</a></li>
+</ul></div>
+<div><h2>Small print</h2><ul>
+<li><a href="../privacy/">Privacy</a></li>
+<li><a href="../terms/">Terms and refunds</a></li>
+</ul></div>
+</div>
+<div class="foot-note">
+<p>Not affiliated with or endorsed by n8n GmbH.</p>
+<p>Built by <a href="https://github.com/GopeshKachhadiya" rel="noopener">GopeshKachhadiya</a></p>
+</div>
+</div>
+</footer>
+</body>
+</html>

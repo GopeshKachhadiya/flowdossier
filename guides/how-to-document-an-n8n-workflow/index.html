@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>How to document an n8n workflow | FlowDossier</title>
+<meta name="description" content="What a useful workflow document contains, who reads each part, and how to keep it short enough that it is still correct next month.">
+<link rel="canonical" href="https://gopeshkachhadiya.github.io/flowdossier/guides/how-to-document-an-n8n-workflow/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FlowDossier">
+<meta property="og:title" content="How to document an n8n workflow | FlowDossier">
+<meta property="og:description" content="What a useful workflow document contains, who reads each part, and how to keep it short enough that it is still correct next month.">
+<meta property="og:url" content="https://gopeshkachhadiya.github.io/flowdossier/guides/how-to-document-an-n8n-workflow/">
+<meta property="og:image" content="https://gopeshkachhadiya.github.io/flowdossier/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FlowDossier: Client-ready handover documents for n8n workflows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171511" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+<div class="wrap">
+<a class="brand" href="../../"><svg class="mark" viewBox="0 0 32 32" focusable="false" aria-hidden="true"><path class="mark-back" d="M3.5 8.5a2 2 0 0 1 2-2h7l3 3.5h11a2 2 0 0 1 2 2v13.5a2 2 0 0 1-2 2h-21a2 2 0 0 1-2-2z"/><path class="mark-sheet" d="M8 13.5h16v10.5H8z"/><path class="mark-line" d="M11 17h10M11 20.5h6.5"/></svg><span>FlowDossier</span></a>
+<nav aria-label="Site">
+<ul class="site-nav"><li><a href="../../">Tool</a></li><li><a href="../../checks/">Checks</a></li><li><a href="../../guides/" aria-current="page">Guides</a></li><li><a href="../../#pricing">Pricing</a></li><li><a href="../../#unlock" data-open="pro"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 11h11A1.5 1.5 0 0 1 19 12.5v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-6A1.5 1.5 0 0 1 6.5 11z M8 11V8a4 4 0 0 1 7.5-2"/></svg><span data-pro-label>Unlock Pro</span></a></li></ul>
+</nav>
+</div>
+</header>
+<main id="main" class="doc wrap">
+<ol class="crumbs" aria-label="Breadcrumb"><li><a href="../../">FlowDossier</a></li><li><a href="../">Guides</a></li><li aria-current="page">How to document an n8n workflow</li></ol>
+<article class="doc-body">
+<p class="label">Guide</p>
+<h1>How to document an n8n workflow</h1>
+<p class="lede">Good documentation answers three questions for three different readers: what does it do (the client), what does it need (whoever installs it), and what do I do when it breaks (whoever is on call).</p>
+<h2>Start with one paragraph</h2>
+<p>Write the purpose in plain words before anything else: what event starts the workflow, what it produces, and for whom. If you cannot say it in three sentences, the workflow is probably doing two jobs and the document will be confusing for the same reason.</p>
+<p>Example: &quot;When a form on the website is submitted, this workflow checks whether the sender used a work address, creates a contact in the CRM, and tells the sales channel. Private addresses are written to a spreadsheet for a manual look.&quot;</p>
+<h2>Describe the path, not the nodes</h2>
+<p>A list of nodes in the order they sit on the canvas is not a description. Readers want to follow one item from the trigger to the end.</p>
+<ul>
+<li>Number the steps along the main path.</li>
+<li>At every If or Switch, say in words what the condition is and what happens on each side.</li>
+<li>Say where a loop starts and what ends it.</li>
+<li>For sub-nodes of an AI agent (model, memory, tools), describe them under the agent they belong to instead of as separate steps.</li>
+<li>Mention what is skipped: disabled nodes, branches that lead nowhere.</li>
+</ul>
+<p>Name things the way the reader sees them in n8n. If the node is called &quot;Create the contact&quot;, use that name, in quotes, so they can find it.</p>
+<h2>List what it depends on</h2>
+<p>This is the part people need on day one and the part most often missing.</p>
+<ul>
+<li><strong>Credentials</strong>: the type (for example &quot;Slack API&quot;) and which nodes use each one. The export stores only the name and an ID, never the secret.</li>
+<li><strong>Variables</strong>: every <code>$env.NAME</code> and <code>$vars.name</code> the expressions read.</li>
+<li><strong>Incoming URLs</strong>: each webhook path, its HTTP method and how it authenticates callers.</li>
+<li><strong>Outside hosts</strong>: the APIs it calls. Someone may have to allow them through a firewall.</li>
+<li><strong>Other workflows</strong>: any workflow it calls by ID. The ID changes when the workflow is imported elsewhere. See <a href="../../checks/sub-workflow-dependency/">sub-workflow dependency</a>.</li>
+<li><strong>Community nodes</strong>: packages that must be installed before the import works. See <a href="../../checks/community-node/">community node</a>.</li>
+</ul>
+<h2>Say what happens when it fails</h2>
+<p>For each step that talks to another system, a reader should be able to find out: does it retry, does the workflow stop or carry on, and does anybody get told. &quot;Continue on fail&quot; without a note is the usual cause of workflows that fail silently for weeks. See <a href="../../checks/continue-on-fail/">errors that are swallowed</a>.</p>
+<p>Then write the recovery steps: where failed executions are listed, how to retry one, and what cannot simply be retried (a payment, an email that already went out).</p>
+<h2>Put notes where the reader is</h2>
+<p>A document in a shared drive is read once. Notes on the canvas are read every time someone opens the workflow.</p>
+<ul>
+<li>One sticky note near the trigger with the purpose paragraph.</li>
+<li>A sticky note over each group of nodes that does one job.</li>
+<li>The node's own Notes field for anything surprising about a single node, such as a rate limit or a workaround.</li>
+</ul>
+<p>FlowDossier Pro can write its walkthrough back onto the canvas as sticky notes, so the document and the workflow travel in one file.</p>
+<h2>Keep it true</h2>
+<p>A document that is wrong is worse than none. Keep it short, generate what can be generated from the workflow itself, and put the date and the workflow version on it. When the workflow changes, regenerate the document instead of patching it by hand.</p>
+<div class="callout"><p><a href="../../">FlowDossier</a> writes the walkthrough, dependency list and runbook from the export file. Read it before you send it: it describes what the workflow is set up to do, and only you know what it was meant to do.</p></div>
+<div class="callout">
+<p>FlowDossier produces the walkthrough, setup checklist, findings and runbook for a workflow from its export file. It runs in your browser; the file is not uploaded.</p>
+<div class="cta-row"><a class="btn btn-primary" href="../../"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8H12L10 5.5H4.5A1.5 1.5 0 0 0 3 7z"/></svg>Check a workflow</a><a class="btn" href="../../checks/">All 48 checks</a></div>
+</div>
+<h2>Checks mentioned in this guide</h2>
+<ul class="index-list">
+<li><a href="../../checks/no-documentation/"><span class="sev sev-low">low</span><span><strong>Large workflow with no notes</strong><span class="sum">The workflow has ten or more nodes and not a single sticky note or node note.</span></span></a></li>
+<li><a href="../../checks/default-node-name/"><span class="sev sev-low">low</span><span><strong>Nodes still have default names</strong><span class="sum">Nodes are called things like &quot;HTTP Request1&quot; or &quot;Code2&quot;.</span></span></a></li>
+<li><a href="../../checks/continue-on-fail/"><span class="sev sev-medium">medium</span><span><strong>Errors are silently ignored</strong><span class="sum">A node is set to continue when it fails, passing the error along as if it were normal data.</span></span></a></li>
+<li><a href="../../checks/sub-workflow-dependency/"><span class="sev sev-medium">medium</span><span><strong>Depends on other workflows</strong><span class="sum">The workflow calls other workflows that are not part of this file.</span></span></a></li>
+<li><a href="../../checks/community-node/"><span class="sev sev-medium">medium</span><span><strong>Community nodes are required</strong><span class="sum">The workflow uses nodes that do not ship with n8n.</span></span></a></li>
+</ul>
+<h2>More guides</h2>
+<ul>
+<li><a href="../client-handover-checklist/">n8n client handover checklist</a></li>
+<li><a href="../share-n8n-workflow-safely/">Sharing an n8n workflow safely</a></li>
+<li><a href="../n8n-webhook-security-checklist/">n8n webhook security checklist</a></li>
+<li><a href="../n8n-workflow-audit-checklist/">n8n workflow audit checklist</a></li>
+<li><a href="../what-a-client-needs-to-run-an-n8n-workflow/">What a client needs to run an n8n workflow</a></li>
+</ul>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap">
+<div class="foot-cols">
+<div><h2>Tool</h2><ul>
+<li><a href="../../">Make a dossier</a></li>
+<li><a href="../../#pricing">Pricing</a></li>
+<li><a href="../../#unlock" data-open="pro">Unlock Pro</a></li>
+</ul></div>
+<div><h2>Reference</h2><ul>
+<li><a href="../../checks/">All 48 checks</a></li>
+<li><a href="../../guides/">Guides</a></li>
+</ul></div>
+<div><h2>Project</h2><ul>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier" rel="noopener">Source code</a></li>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier/issues" rel="noopener">Support and bug reports</a></li>
+<li><a href="https://whop.com/vyntr/flowdossier-pro/" rel="noopener">Affiliates earn 30% per sale through Whop</a></li>
+</ul></div>
+<div><h2>Small print</h2><ul>
+<li><a href="../../privacy/">Privacy</a></li>
+<li><a href="../../terms/">Terms and refunds</a></li>
+</ul></div>
+</div>
+<div class="foot-note">
+<p>Not affiliated with or endorsed by n8n GmbH.</p>
+<p>Built by <a href="https://github.com/GopeshKachhadiya" rel="noopener">GopeshKachhadiya</a></p>
+</div>
+</div>
+</footer>
+</body>
+</html>

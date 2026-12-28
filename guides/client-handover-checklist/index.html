@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>n8n client handover checklist | FlowDossier</title>
+<meta name="description" content="What to clean up, write down and transfer before an n8n workflow becomes the client's responsibility, in the order to do it.">
+<link rel="canonical" href="https://gopeshkachhadiya.github.io/flowdossier/guides/client-handover-checklist/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FlowDossier">
+<meta property="og:title" content="n8n client handover checklist | FlowDossier">
+<meta property="og:description" content="What to clean up, write down and transfer before an n8n workflow becomes the client's responsibility, in the order to do it.">
+<meta property="og:url" content="https://gopeshkachhadiya.github.io/flowdossier/guides/client-handover-checklist/">
+<meta property="og:image" content="https://gopeshkachhadiya.github.io/flowdossier/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FlowDossier: Client-ready handover documents for n8n workflows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171511" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+<div class="wrap">
+<a class="brand" href="../../"><svg class="mark" viewBox="0 0 32 32" focusable="false" aria-hidden="true"><path class="mark-back" d="M3.5 8.5a2 2 0 0 1 2-2h7l3 3.5h11a2 2 0 0 1 2 2v13.5a2 2 0 0 1-2 2h-21a2 2 0 0 1-2-2z"/><path class="mark-sheet" d="M8 13.5h16v10.5H8z"/><path class="mark-line" d="M11 17h10M11 20.5h6.5"/></svg><span>FlowDossier</span></a>
+<nav aria-label="Site">
+<ul class="site-nav"><li><a href="../../">Tool</a></li><li><a href="../../checks/">Checks</a></li><li><a href="../../guides/" aria-current="page">Guides</a></li><li><a href="../../#pricing">Pricing</a></li><li><a href="../../#unlock" data-open="pro"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 11h11A1.5 1.5 0 0 1 19 12.5v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-6A1.5 1.5 0 0 1 6.5 11z M8 11V8a4 4 0 0 1 7.5-2"/></svg><span data-pro-label>Unlock Pro</span></a></li></ul>
+</nav>
+</div>
+</header>
+<main id="main" class="doc wrap">
+<ol class="crumbs" aria-label="Breadcrumb"><li><a href="../../">FlowDossier</a></li><li><a href="../">Guides</a></li><li aria-current="page">n8n client handover checklist</li></ol>
+<article class="doc-body">
+<p class="label">Guide</p>
+<h1>n8n client handover checklist</h1>
+<p class="lede">A workflow is handed over when the client can run it, change a credential and deal with a failed run without calling you. This is the list to work through before you say it is done.</p>
+<h2>Before you export anything</h2>
+<p>Most handover problems are already in the workflow. Fix them while it is still yours.</p>
+<ul class="checklist">
+<li>Every node has a name that says what it does. &quot;HTTP Request3&quot; tells the client nothing; &quot;Look up the invoice&quot; does. See <a href="../../checks/default-node-name/">default node names</a>.</li>
+<li>No key, token or password is typed into a parameter. Anything secret lives in a credential. See <a href="../../checks/hardcoded-api-key/">hard-coded API keys</a>.</li>
+<li>Pinned test data is removed. It is saved inside the export and often holds real customer records. See <a href="../../checks/pinned-data/">pinned data</a>.</li>
+<li>Disabled and unconnected nodes are deleted, or a sticky note says why they stay.</li>
+<li>An error workflow is set, so a failed run reaches a person. See <a href="../../checks/no-error-workflow/">no error workflow</a>.</li>
+<li>Every webhook that should not be public has authentication. See <a href="../../checks/webhook-no-auth/">webhook without authentication</a>.</li>
+<li>The time zone is set in the workflow settings if anything runs on a schedule.</li>
+</ul>
+<h2>What to hand over</h2>
+<p>The export file alone is not a handover. The client needs the file and the knowledge that is in your head.</p>
+<ul>
+<li><strong>The workflow export</strong> (and any sub-workflows it calls, each as its own file).</li>
+<li><strong>A written description</strong>: what starts it, what it does step by step, where it branches, and where the results end up.</li>
+<li><strong>A setup list</strong>: every credential to create, every environment variable, every community node to install, every URL to register with another system.</li>
+<li><strong>A runbook</strong>: how to tell that it is running, where to look when it fails, how to run a failed item again, and who to ask.</li>
+<li><strong>The list of known limits</strong>: rate limits you hit, volumes you tested with, things you chose not to handle.</li>
+</ul>
+<p>You can write these by hand, or <a href="../../">drop the export into FlowDossier</a> and edit what it produces.</p>
+<h2>Accounts and ownership</h2>
+<p>Credentials are never part of an export, and they should not be yours anyway. If the workflow runs on your API keys after handover, you are still paying for it and you are still the one who gets cut off.</p>
+<ul class="checklist">
+<li>Each service account belongs to the client: their OpenAI organisation, their Google project, their Slack app.</li>
+<li>The client creates the credentials in their own n8n, or you create them together on a call and they keep the secrets.</li>
+<li>Any key you used during the build is revoked once theirs is in place.</li>
+<li>Billing for paid APIs is in their name, and they know roughly what a month costs.</li>
+<li>They have owner access to the n8n instance itself, not a member account under yours.</li>
+</ul>
+<h2>The handover session</h2>
+<p>Thirty minutes with the workflow open is worth more than a long document nobody reads. Record it if the client agrees.</p>
+<ol>
+<li>Run the workflow once with real input while they watch the execution.</li>
+<li>Break it on purpose (a wrong credential is enough) and show where the failure appears and what the error workflow sends.</li>
+<li>Let them fix it and retry the failed execution themselves.</li>
+<li>Show the two or three settings they are most likely to change: a channel name, a threshold, a schedule.</li>
+<li>Agree what counts as a bug you fix for free and for how long, and what is a change request.</li>
+</ol>
+<h2>After the handover</h2>
+<p>Write down the date and the version you handed over, and keep a copy of the export. When a question arrives three months later you need to know whether the workflow in front of you is still the one you built.</p>
+<div class="callout"><p>If you publish or reuse the workflow elsewhere, make a clean copy first. <a href="../../guides/share-n8n-workflow-safely/">Sharing a workflow safely</a> lists what an export carries with it.</p></div>
+<div class="callout">
+<p>FlowDossier produces the walkthrough, setup checklist, findings and runbook for a workflow from its export file. It runs in your browser; the file is not uploaded.</p>
+<div class="cta-row"><a class="btn btn-primary" href="../../"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8H12L10 5.5H4.5A1.5 1.5 0 0 0 3 7z"/></svg>Check a workflow</a><a class="btn" href="../../checks/">All 48 checks</a></div>
+</div>
+<h2>Checks mentioned in this guide</h2>
+<ul class="index-list">
+<li><a href="../../checks/default-node-name/"><span class="sev sev-low">low</span><span><strong>Nodes still have default names</strong><span class="sum">Nodes are called things like &quot;HTTP Request1&quot; or &quot;Code2&quot;.</span></span></a></li>
+<li><a href="../../checks/no-error-workflow/"><span class="sev sev-medium">medium</span><span><strong>No error workflow is set</strong><span class="sum">When this workflow fails in production, nobody is told.</span></span></a></li>
+<li><a href="../../checks/pinned-data/"><span class="sev sev-medium">medium</span><span><strong>Pinned test data is saved in the workflow</strong><span class="sum">One or more nodes carry pinned output data inside the workflow file.</span></span></a></li>
+<li><a href="../../checks/webhook-no-auth/"><span class="sev sev-high">high</span><span><strong>Webhook accepts calls from anyone</strong><span class="sum">A Webhook or MCP trigger has authentication set to &quot;None&quot;.</span></span></a></li>
+<li><a href="../../checks/hardcoded-api-key/"><span class="sev sev-high">high</span><span><strong>API key or token written into a node</strong><span class="sum">A node parameter contains what looks like a live API key, bearer token or webhook secret.</span></span></a></li>
+</ul>
+<h2>More guides</h2>
+<ul>
+<li><a href="../how-to-document-an-n8n-workflow/">How to document an n8n workflow</a></li>
+<li><a href="../share-n8n-workflow-safely/">Sharing an n8n workflow safely</a></li>
+<li><a href="../n8n-webhook-security-checklist/">n8n webhook security checklist</a></li>
+<li><a href="../n8n-workflow-audit-checklist/">n8n workflow audit checklist</a></li>
+<li><a href="../what-a-client-needs-to-run-an-n8n-workflow/">What a client needs to run an n8n workflow</a></li>
+</ul>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap">
+<div class="foot-cols">
+<div><h2>Tool</h2><ul>
+<li><a href="../../">Make a dossier</a></li>
+<li><a href="../../#pricing">Pricing</a></li>
+<li><a href="../../#unlock" data-open="pro">Unlock Pro</a></li>
+</ul></div>
+<div><h2>Reference</h2><ul>
+<li><a href="../../checks/">All 48 checks</a></li>
+<li><a href="../../guides/">Guides</a></li>
+</ul></div>
+<div><h2>Project</h2><ul>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier" rel="noopener">Source code</a></li>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier/issues" rel="noopener">Support and bug reports</a></li>
+<li><a href="https://whop.com/vyntr/flowdossier-pro/" rel="noopener">Affiliates earn 30% per sale through Whop</a></li>
+</ul></div>
+<div><h2>Small print</h2><ul>
+<li><a href="../../privacy/">Privacy</a></li>
+<li><a href="../../terms/">Terms and refunds</a></li>
+</ul></div>
+</div>
+<div class="foot-note">
+<p>Not affiliated with or endorsed by n8n GmbH.</p>
+<p>Built by <a href="https://github.com/GopeshKachhadiya" rel="noopener">GopeshKachhadiya</a></p>
+</div>
+</div>
+</footer>
+</body>
+</html>

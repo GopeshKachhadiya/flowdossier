@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Sharing an n8n workflow safely | FlowDossier</title>
+<meta name="description" content="What an n8n export file really contains, what to remove before you post it in a forum or sell it as a template, and what to do if a key has already gone out.">
+<link rel="canonical" href="https://gopeshkachhadiya.github.io/flowdossier/guides/share-n8n-workflow-safely/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FlowDossier">
+<meta property="og:title" content="Sharing an n8n workflow safely | FlowDossier">
+<meta property="og:description" content="What an n8n export file really contains, what to remove before you post it in a forum or sell it as a template, and what to do if a key has already gone out.">
+<meta property="og:url" content="https://gopeshkachhadiya.github.io/flowdossier/guides/share-n8n-workflow-safely/">
+<meta property="og:image" content="https://gopeshkachhadiya.github.io/flowdossier/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FlowDossier: Client-ready handover documents for n8n workflows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171511" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+<div class="wrap">
+<a class="brand" href="../../"><svg class="mark" viewBox="0 0 32 32" focusable="false" aria-hidden="true"><path class="mark-back" d="M3.5 8.5a2 2 0 0 1 2-2h7l3 3.5h11a2 2 0 0 1 2 2v13.5a2 2 0 0 1-2 2h-21a2 2 0 0 1-2-2z"/><path class="mark-sheet" d="M8 13.5h16v10.5H8z"/><path class="mark-line" d="M11 17h10M11 20.5h6.5"/></svg><span>FlowDossier</span></a>
+<nav aria-label="Site">
+<ul class="site-nav"><li><a href="../../">Tool</a></li><li><a href="../../checks/">Checks</a></li><li><a href="../../guides/" aria-current="page">Guides</a></li><li><a href="../../#pricing">Pricing</a></li><li><a href="../../#unlock" data-open="pro"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 11h11A1.5 1.5 0 0 1 19 12.5v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-6A1.5 1.5 0 0 1 6.5 11z M8 11V8a4 4 0 0 1 7.5-2"/></svg><span data-pro-label>Unlock Pro</span></a></li></ul>
+</nav>
+</div>
+</header>
+<main id="main" class="doc wrap">
+<ol class="crumbs" aria-label="Breadcrumb"><li><a href="../../">FlowDossier</a></li><li><a href="../">Guides</a></li><li aria-current="page">Sharing an n8n workflow safely</li></ol>
+<article class="doc-body">
+<p class="label">Guide</p>
+<h1>Sharing an n8n workflow safely</h1>
+<p class="lede">An n8n export never contains the secrets stored in credentials. It does contain everything typed into a node, and that is where keys, customer data and details of your server end up.</p>
+<h2>What is in an export file</h2>
+<ul>
+<li><strong>Every node parameter</strong>, exactly as typed: URLs, headers, query strings, message texts, code.</li>
+<li><strong>Credential references</strong>: the name you gave each credential and its internal ID. Not the secret.</li>
+<li><strong>Pinned data</strong>: test items you pinned to a node, saved in full.</li>
+<li><strong>Workflow settings</strong>: time zone, error workflow ID, who may call it.</li>
+<li><strong>Instance details</strong>: an instance ID in the <code>meta</code> block, internal IDs of the workflow and of webhooks.</li>
+<li><strong>Sticky notes and node notes</strong>, including anything you wrote to yourself.</li>
+</ul>
+<h2>What to remove</h2>
+<ul class="checklist">
+<li><strong>Keys in parameters.</strong> A token pasted into an HTTP Request header or a URL query is the most common leak. See <a href="../../checks/hardcoded-api-key/">API key written into a node</a>.</li>
+<li><strong>Passwords</strong>, including the <code>user:password@host</code> form inside connection URLs. See <a href="../../checks/hardcoded-password/">password written into a node</a>.</li>
+<li><strong>Pinned data.</strong> It is often a real customer record. See <a href="../../checks/pinned-data/">pinned data</a>.</li>
+<li><strong>Personal data in fixed values</strong>: your own address as the default recipient, a client's phone number in a test message. See <a href="../../checks/personal-data-literal/">personal data in parameters</a>.</li>
+<li><strong>Credential names and IDs.</strong> A name like &quot;Acme Corp production Stripe&quot; tells readers who your client is.</li>
+<li><strong>The instance ID and internal IDs.</strong> They are not secrets, but they link the file to your server.</li>
+<li><strong>Internal addresses</strong>: hostnames, private IP addresses and webhook paths that exist only on your network.</li>
+</ul>
+<p>Search the raw JSON as well as the editor. A value in a collapsed option or a disabled node is easy to miss on the canvas and plain to see in the file.</p>
+<h2>Replace, do not delete</h2>
+<p>A template with holes in it does not import cleanly and leaves the next person guessing. Put a clear placeholder where each value was, such as <code>REPLACE_WITH_YOUR_API_KEY</code>, and keep the parameter name so they can see what belongs there. Give credentials neutral names like &quot;Slack account&quot;.</p>
+<p>The share-safe export in <a href="../../">FlowDossier</a> does this in one step and lists every change it made. It is free. It works on known patterns, so read the result once before you publish it.</p>
+<h2>If a key has already been shared</h2>
+<p>Deleting the post is not enough. Assume the key was copied.</p>
+<ol>
+<li>Revoke the key at the provider and create a new one.</li>
+<li>Put the new key in an n8n credential, not back into the node.</li>
+<li>Check the provider's usage log for calls you did not make.</li>
+<li>If the file was in a public repository, remember that the key is still in the history.</li>
+</ol>
+<h2>Before you press publish</h2>
+<ul class="checklist">
+<li>Import the cleaned file into an empty n8n and open every node.</li>
+<li>Search the JSON for <code>key</code>, <code>token</code>, <code>secret</code>, <code>password</code>, <code>Bearer</code> and your own domain.</li>
+<li>Confirm there is no <code>pinData</code> block with content.</li>
+<li>Add a sticky note that says what the workflow needs to run.</li>
+</ul>
+<div class="callout"><p>Handing a workflow to a paying client is a different job from publishing it. For that, see the <a href="../../guides/client-handover-checklist/">client handover checklist</a>.</p></div>
+<div class="callout">
+<p>FlowDossier produces the walkthrough, setup checklist, findings and runbook for a workflow from its export file. It runs in your browser; the file is not uploaded.</p>
+<div class="cta-row"><a class="btn btn-primary" href="../../"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8H12L10 5.5H4.5A1.5 1.5 0 0 0 3 7z"/></svg>Check a workflow</a><a class="btn" href="../../checks/">All 48 checks</a></div>
+</div>
+<h2>Checks mentioned in this guide</h2>
+<ul class="index-list">
+<li><a href="../../checks/hardcoded-api-key/"><span class="sev sev-high">high</span><span><strong>API key or token written into a node</strong><span class="sum">A node parameter contains what looks like a live API key, bearer token or webhook secret.</span></span></a></li>
+<li><a href="../../checks/hardcoded-password/"><span class="sev sev-high">high</span><span><strong>Password written into a node</strong><span class="sum">A password is stored as plain text in a parameter or inside a connection URL.</span></span></a></li>
+<li><a href="../../checks/hardcoded-private-key/"><span class="sev sev-high">high</span><span><strong>Private key pasted into a node</strong><span class="sum">A PEM private key block sits in a parameter or a sticky note.</span></span></a></li>
+<li><a href="../../checks/pinned-data/"><span class="sev sev-medium">medium</span><span><strong>Pinned test data is saved in the workflow</strong><span class="sum">One or more nodes carry pinned output data inside the workflow file.</span></span></a></li>
+<li><a href="../../checks/personal-data-literal/"><span class="sev sev-low">low</span><span><strong>Email address or phone number written into a node</strong><span class="sum">Real-looking email addresses or phone numbers are typed directly into parameters.</span></span></a></li>
+<li><a href="../../checks/credential-ids-embedded/"><span class="sev sev-info">info</span><span><strong>Credential references point at your instance</strong><span class="sum">Nodes refer to credentials by the internal ID and name used on the instance the workflow was exported from.</span></span></a></li>
+</ul>
+<h2>More guides</h2>
+<ul>
+<li><a href="../client-handover-checklist/">n8n client handover checklist</a></li>
+<li><a href="../how-to-document-an-n8n-workflow/">How to document an n8n workflow</a></li>
+<li><a href="../n8n-webhook-security-checklist/">n8n webhook security checklist</a></li>
+<li><a href="../n8n-workflow-audit-checklist/">n8n workflow audit checklist</a></li>
+<li><a href="../what-a-client-needs-to-run-an-n8n-workflow/">What a client needs to run an n8n workflow</a></li>
+</ul>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap">
+<div class="foot-cols">
+<div><h2>Tool</h2><ul>
+<li><a href="../../">Make a dossier</a></li>
+<li><a href="../../#pricing">Pricing</a></li>
+<li><a href="../../#unlock" data-open="pro">Unlock Pro</a></li>
+</ul></div>
+<div><h2>Reference</h2><ul>
+<li><a href="../../checks/">All 48 checks</a></li>
+<li><a href="../../guides/">Guides</a></li>
+</ul></div>
+<div><h2>Project</h2><ul>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier" rel="noopener">Source code</a></li>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier/issues" rel="noopener">Support and bug reports</a></li>
+<li><a href="https://whop.com/vyntr/flowdossier-pro/" rel="noopener">Affiliates earn 30% per sale through Whop</a></li>
+</ul></div>
+<div><h2>Small print</h2><ul>
+<li><a href="../../privacy/">Privacy</a></li>
+<li><a href="../../terms/">Terms and refunds</a></li>
+</ul></div>
+</div>
+<div class="foot-note">
+<p>Not affiliated with or endorsed by n8n GmbH.</p>
+<p>Built by <a href="https://github.com/GopeshKachhadiya" rel="noopener">GopeshKachhadiya</a></p>
+</div>
+</div>
+</footer>
+</body>
+</html>

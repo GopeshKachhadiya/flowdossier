@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>API key or token written into a node: n8n workflow check | FlowDossier</title>
+<meta name="description" content="A node parameter contains what looks like a live API key, bearer token or webhook secret. Why it matters, how to fix it, and what the check ignores.">
+<link rel="canonical" href="https://gopeshkachhadiya.github.io/flowdossier/checks/hardcoded-api-key/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FlowDossier">
+<meta property="og:title" content="API key or token written into a node: n8n workflow check | FlowDossier">
+<meta property="og:description" content="A node parameter contains what looks like a live API key, bearer token or webhook secret. Why it matters, how to fix it, and what the check ignores.">
+<meta property="og:url" content="https://gopeshkachhadiya.github.io/flowdossier/checks/hardcoded-api-key/">
+<meta property="og:image" content="https://gopeshkachhadiya.github.io/flowdossier/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FlowDossier: Client-ready handover documents for n8n workflows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171511" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+<div class="wrap">
+<a class="brand" href="../../"><svg class="mark" viewBox="0 0 32 32" focusable="false" aria-hidden="true"><path class="mark-back" d="M3.5 8.5a2 2 0 0 1 2-2h7l3 3.5h11a2 2 0 0 1 2 2v13.5a2 2 0 0 1-2 2h-21a2 2 0 0 1-2-2z"/><path class="mark-sheet" d="M8 13.5h16v10.5H8z"/><path class="mark-line" d="M11 17h10M11 20.5h6.5"/></svg><span>FlowDossier</span></a>
+<nav aria-label="Site">
+<ul class="site-nav"><li><a href="../../">Tool</a></li><li><a href="../../checks/" aria-current="page">Checks</a></li><li><a href="../../guides/">Guides</a></li><li><a href="../../#pricing">Pricing</a></li><li><a href="../../#unlock" data-open="pro"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 11h11A1.5 1.5 0 0 1 19 12.5v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-6A1.5 1.5 0 0 1 6.5 11z M8 11V8a4 4 0 0 1 7.5-2"/></svg><span data-pro-label>Unlock Pro</span></a></li></ul>
+</nav>
+</div>
+</header>
+<main id="main" class="doc wrap">
+<ol class="crumbs" aria-label="Breadcrumb"><li><a href="../../">FlowDossier</a></li><li><a href="../">Checks</a></li><li aria-current="page">API key or token written into a node</li></ol>
+<article class="doc-body">
+<p class="label">Check · Secrets and data</p>
+<h1>API key or token written into a node</h1>
+<p class="lede">A node parameter contains what looks like a live API key, bearer token or webhook secret.</p>
+<dl class="kv">
+<dt>Severity</dt><dd><span class="sev sev-high">high</span></dd>
+<dt>Check ID</dt><dd><code>hardcoded-api-key</code></dd>
+<dt>Group</dt><dd>Secrets and data</dd>
+</dl>
+<h2>Why it matters</h2>
+<p>Anyone who gets the workflow file (a client, a contractor, a public template, a backup) gets the key too. Keys in parameters are also shown in the editor and in execution logs, and they cannot be rotated in one place.</p>
+<h2>How to fix it</h2>
+<p>Move the value into an n8n credential (for HTTP Request: Authentication → Generic Credential Type → Header Auth) and select that credential in the node. Then revoke the exposed key at the provider and issue a new one.</p>
+<h2>What the check looks at</h2>
+<p>Known provider key formats (OpenAI, Anthropic, Slack, GitHub, AWS, Google, Stripe, SendGrid, Telegram and others), Authorization header values such as &quot;Bearer …&quot;, JSON Web Tokens, and long random values under names like api_key, token or X-API-Key.</p>
+<h2>What it leaves alone</h2>
+<p>Expressions such as {{ $env.API_KEY }}, credentials selected in the node, and obvious placeholders like YOUR_API_KEY.</p>
+<p class="muted small">The check reads the workflow export only. It cannot see your credentials, your server or your executions.</p>
+<div class="callout">
+<p>See whether this applies to your workflow: drop the export into FlowDossier. It runs in your browser and the file is not uploaded.</p>
+<div class="cta-row"><a class="btn btn-primary" href="../../"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8H12L10 5.5H4.5A1.5 1.5 0 0 0 3 7z"/></svg>Check a workflow</a><a class="btn" href="../../checks/">All 48 checks</a></div>
+</div>
+<h2>Guides that cover this</h2>
+<ul>
+<li><a href="../../guides/client-handover-checklist/">n8n client handover checklist</a></li>
+<li><a href="../../guides/share-n8n-workflow-safely/">Sharing an n8n workflow safely</a></li>
+</ul>
+<h2>More checks in "Secrets and data"</h2>
+<ul class="index-list">
+<li><a href="../hardcoded-password/"><span class="sev sev-high">high</span><span><strong>Password written into a node</strong><span class="sum">A password is stored as plain text in a parameter or inside a connection URL.</span></span></a></li>
+<li><a href="../hardcoded-private-key/"><span class="sev sev-high">high</span><span><strong>Private key pasted into a node</strong><span class="sum">A PEM private key block sits in a parameter or a sticky note.</span></span></a></li>
+<li><a href="../pinned-data/"><span class="sev sev-medium">medium</span><span><strong>Pinned test data is saved in the workflow</strong><span class="sum">One or more nodes carry pinned output data inside the workflow file.</span></span></a></li>
+<li><a href="../personal-data-literal/"><span class="sev sev-low">low</span><span><strong>Email address or phone number written into a node</strong><span class="sum">Real-looking email addresses or phone numbers are typed directly into parameters.</span></span></a></li>
+<li><a href="../credential-ids-embedded/"><span class="sev sev-info">info</span><span><strong>Credential references point at your instance</strong><span class="sum">Nodes refer to credentials by the internal ID and name used on the instance the workflow was exported from.</span></span></a></li>
+</ul>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap">
+<div class="foot-cols">
+<div><h2>Tool</h2><ul>
+<li><a href="../../">Make a dossier</a></li>
+<li><a href="../../#pricing">Pricing</a></li>
+<li><a href="../../#unlock" data-open="pro">Unlock Pro</a></li>
+</ul></div>
+<div><h2>Reference</h2><ul>
+<li><a href="../../checks/">All 48 checks</a></li>
+<li><a href="../../guides/">Guides</a></li>
+</ul></div>
+<div><h2>Project</h2><ul>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier" rel="noopener">Source code</a></li>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier/issues" rel="noopener">Support and bug reports</a></li>
+<li><a href="https://whop.com/vyntr/flowdossier-pro/" rel="noopener">Affiliates earn 30% per sale through Whop</a></li>
+</ul></div>
+<div><h2>Small print</h2><ul>
+<li><a href="../../privacy/">Privacy</a></li>
+<li><a href="../../terms/">Terms and refunds</a></li>
+</ul></div>
+</div>
+<div class="foot-note">
+<p>Not affiliated with or endorsed by n8n GmbH.</p>
+<p>Built by <a href="https://github.com/GopeshKachhadiya" rel="noopener">GopeshKachhadiya</a></p>
+</div>
+</div>
+</footer>
+</body>
+</html>

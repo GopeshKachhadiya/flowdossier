@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Guides: handing over n8n workflows | FlowDossier</title>
+<meta name="description" content="Practical checklists for n8n builders: client handover, documenting a workflow, sharing one safely, webhook security, a pre-launch audit, and what a client needs to run it.">
+<link rel="canonical" href="https://gopeshkachhadiya.github.io/flowdossier/guides/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FlowDossier">
+<meta property="og:title" content="Guides: handing over n8n workflows | FlowDossier">
+<meta property="og:description" content="Practical checklists for n8n builders: client handover, documenting a workflow, sharing one safely, webhook security, a pre-launch audit, and what a client needs to run it.">
+<meta property="og:url" content="https://gopeshkachhadiya.github.io/flowdossier/guides/">
+<meta property="og:image" content="https://gopeshkachhadiya.github.io/flowdossier/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FlowDossier: Client-ready handover documents for n8n workflows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171511" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+<div class="wrap">
+<a class="brand" href="../"><svg class="mark" viewBox="0 0 32 32" focusable="false" aria-hidden="true"><path class="mark-back" d="M3.5 8.5a2 2 0 0 1 2-2h7l3 3.5h11a2 2 0 0 1 2 2v13.5a2 2 0 0 1-2 2h-21a2 2 0 0 1-2-2z"/><path class="mark-sheet" d="M8 13.5h16v10.5H8z"/><path class="mark-line" d="M11 17h10M11 20.5h6.5"/></svg><span>FlowDossier</span></a>
+<nav aria-label="Site">
+<ul class="site-nav"><li><a href="../">Tool</a></li><li><a href="../checks/">Checks</a></li><li><a href="../guides/" aria-current="page">Guides</a></li><li><a href="../#pricing">Pricing</a></li><li><a href="../#unlock" data-open="pro"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 11h11A1.5 1.5 0 0 1 19 12.5v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-6A1.5 1.5 0 0 1 6.5 11z M8 11V8a4 4 0 0 1 7.5-2"/></svg><span data-pro-label>Unlock Pro</span></a></li></ul>
+</nav>
+</div>
+</header>
+<main id="main" class="doc wrap">
+<ol class="crumbs" aria-label="Breadcrumb"><li><a href="../">FlowDossier</a></li><li aria-current="page">Guides</li></ol>
+<div class="doc-body">
+<p class="label">Guides</p>
+<h1>Handing over n8n workflows properly</h1>
+<p class="lede">Short, practical checklists for people who build workflows for someone else: what to clean up, what to write down, and what the receiving side needs.</p>
+<ul class="index-list guide-list">
+<li><a href="client-handover-checklist/"><span><strong>n8n client handover checklist</strong><span class="sum">What to clean up, write down and transfer before an n8n workflow becomes the client's responsibility, in the order to do it.</span></span></a></li>
+<li><a href="how-to-document-an-n8n-workflow/"><span><strong>How to document an n8n workflow</strong><span class="sum">What a useful workflow document contains, who reads each part, and how to keep it short enough that it is still correct next month.</span></span></a></li>
+<li><a href="share-n8n-workflow-safely/"><span><strong>Sharing an n8n workflow safely</strong><span class="sum">What an n8n export file really contains, what to remove before you post it in a forum or sell it as a template, and what to do if a key has already gone out.</span></span></a></li>
+<li><a href="n8n-webhook-security-checklist/"><span><strong>n8n webhook security checklist</strong><span class="sum">A webhook is a public URL that runs your workflow. Ten things to check before one goes live: authentication, input, responses and what happens when it is abused.</span></span></a></li>
+<li><a href="n8n-workflow-audit-checklist/"><span><strong>n8n workflow audit checklist</strong><span class="sum">A review to run before a workflow goes live or changes hands: secrets, entry points, failure handling, structure, outgoing calls, code, loops and dependencies.</span></span></a></li>
+<li><a href="what-a-client-needs-to-run-an-n8n-workflow/"><span><strong>What a client needs to run an n8n workflow</strong><span class="sum">A plain list for the person receiving a workflow: the n8n instance, the accounts, the setup steps after import, and what it takes to keep it running.</span></span></a></li>
+</ul>
+<div class="callout">
+<p>FlowDossier writes the handover document for a workflow from its export file, in your browser.</p>
+<div class="cta-row"><a class="btn btn-primary" href="../"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8H12L10 5.5H4.5A1.5 1.5 0 0 0 3 7z"/></svg>Check a workflow</a><a class="btn" href="../checks/">All 48 checks</a></div>
+</div>
+</div>
+</main>
+<footer class="site-foot">
+<div class="wrap">
+<div class="foot-cols">
+<div><h2>Tool</h2><ul>
+<li><a href="../">Make a dossier</a></li>
+<li><a href="../#pricing">Pricing</a></li>
+<li><a href="../#unlock" data-open="pro">Unlock Pro</a></li>
+</ul></div>
+<div><h2>Reference</h2><ul>
+<li><a href="../checks/">All 48 checks</a></li>
+<li><a href="../guides/">Guides</a></li>
+</ul></div>
+<div><h2>Project</h2><ul>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier" rel="noopener">Source code</a></li>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier/issues" rel="noopener">Support and bug reports</a></li>
+<li><a href="https://whop.com/vyntr/flowdossier-pro/" rel="noopener">Affiliates earn 30% per sale through Whop</a></li>
+</ul></div>
+<div><h2>Small print</h2><ul>
+<li><a href="../privacy/">Privacy</a></li>
+<li><a href="../terms/">Terms and refunds</a></li>
+</ul></div>
+</div>
+<div class="foot-note">
+<p>Not affiliated with or endorsed by n8n GmbH.</p>
+<p>Built by <a href="https://github.com/GopeshKachhadiya" rel="noopener">GopeshKachhadiya</a></p>
+</div>
+</div>
+</footer>
+</body>
+</html>

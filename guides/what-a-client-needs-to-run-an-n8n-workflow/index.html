@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>What a client needs to run an n8n workflow | FlowDossier</title>
+<meta name="description" content="A plain list for the person receiving a workflow: the n8n instance, the accounts, the setup steps after import, and what it takes to keep it running.">
+<link rel="canonical" href="https://gopeshkachhadiya.github.io/flowdossier/guides/what-a-client-needs-to-run-an-n8n-workflow/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FlowDossier">
+<meta property="og:title" content="What a client needs to run an n8n workflow | FlowDossier">
+<meta property="og:description" content="A plain list for the person receiving a workflow: the n8n instance, the accounts, the setup steps after import, and what it takes to keep it running.">
+<meta property="og:url" content="https://gopeshkachhadiya.github.io/flowdossier/guides/what-a-client-needs-to-run-an-n8n-workflow/">
+<meta property="og:image" content="https://gopeshkachhadiya.github.io/flowdossier/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FlowDossier: Client-ready handover documents for n8n workflows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171511" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+<div class="wrap">
+<a class="brand" href="../../"><svg class="mark" viewBox="0 0 32 32" focusable="false" aria-hidden="true"><path class="mark-back" d="M3.5 8.5a2 2 0 0 1 2-2h7l3 3.5h11a2 2 0 0 1 2 2v13.5a2 2 0 0 1-2 2h-21a2 2 0 0 1-2-2z"/><path class="mark-sheet" d="M8 13.5h16v10.5H8z"/><path class="mark-line" d="M11 17h10M11 20.5h6.5"/></svg><span>FlowDossier</span></a>
+<nav aria-label="Site">
+<ul class="site-nav"><li><a href="../../">Tool</a></li><li><a href="../../checks/">Checks</a></li><li><a href="../../guides/" aria-current="page">Guides</a></li><li><a href="../../#pricing">Pricing</a></li><li><a href="../../#unlock" data-open="pro"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 11h11A1.5 1.5 0 0 1 19 12.5v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-6A1.5 1.5 0 0 1 6.5 11z M8 11V8a4 4 0 0 1 7.5-2"/></svg><span data-pro-label>Unlock Pro</span></a></li></ul>
+</nav>
+</div>
+</header>
+<main id="main" class="doc wrap">
+<ol class="crumbs" aria-label="Breadcrumb"><li><a href="../../">FlowDossier</a></li><li><a href="../">Guides</a></li><li aria-current="page">What a client needs to run an n8n workflow</li></ol>
+<article class="doc-body">
+<p class="label">Guide</p>
+<h1>What a client needs to run an n8n workflow</h1>
+<p class="lede">A workflow file is a recipe, not a meal. This is what the receiving side needs before the file does anything, written so you can send it to a client as it stands.</p>
+<h2>A place to run it</h2>
+<ul>
+<li><strong>An n8n instance</strong> the client controls: n8n Cloud or a self-hosted server. They should hold the owner account.</li>
+<li><strong>A version that is recent enough.</strong> A workflow built on a newer n8n may use node versions an older instance does not know. Note the version you built on.</li>
+<li><strong>A public address</strong>, if the workflow has webhooks. Other systems must be able to reach it over <code>https</code>.</li>
+<li><strong>The right time zone</strong> on the instance or in the workflow settings, for anything on a schedule.</li>
+</ul>
+<h2>Accounts with every service it touches</h2>
+<p>The workflow file names the services but carries no access to them. For each one the client needs their own account with enough permission for what the workflow does, and usually an API key or an OAuth app.</p>
+<ul>
+<li>Write down the scope each credential needs. &quot;A Slack app that can post to one channel&quot; is easier to approve than &quot;Slack access&quot;.</li>
+<li>For paid APIs, name the plan the volume requires and what a typical month costs.</li>
+<li>For AI models, say which model the workflow asks for. Not every account can use every model.</li>
+</ul>
+<h2>Setup after import</h2>
+<p>Importing the file is step one of several. In order:</p>
+<ol>
+<li>Install any community nodes the workflow uses. Without them the import shows unknown nodes.</li>
+<li>Set the environment variables or n8n variables the expressions read.</li>
+<li>Create each credential, then open every node that shows a warning and select it.</li>
+<li>Import any sub-workflows and re-select them in the nodes that call them. Their IDs are different on a new instance.</li>
+<li>Set the error workflow in the workflow settings.</li>
+<li>Run it once by hand with test input and read the execution.</li>
+<li>Activate it. Only then do production webhook URLs and schedules work.</li>
+<li>Give each production webhook URL to the system that should call it.</li>
+</ol>
+<p>The setup checklist tab in <a href="../../">FlowDossier</a> writes this list for a specific workflow, with the real credential types, variable names and webhook paths filled in.</p>
+<h2>Someone who looks after it</h2>
+<p>Unattended does not mean unowned. Decide before go-live:</p>
+<ul class="checklist">
+<li>Who receives the message when a run fails.</li>
+<li>Who can log in to n8n and retry an execution.</li>
+<li>Who is told when an API key is about to expire or a password changes.</li>
+<li>Who decides about changes, and who is allowed to make them.</li>
+<li>How long execution data is kept, and whether it contains personal data.</li>
+</ul>
+<h2>A copy that can be restored</h2>
+<p>Keep the export file, the list of credentials (types and owners, not the secrets) and the document that explains the workflow in one place the client owns. If the instance is lost, those three things are enough to rebuild it.</p>
+<div class="callout"><p>Builders: the <a href="../../guides/client-handover-checklist/">client handover checklist</a> is the same ground from your side of the table.</p></div>
+<div class="callout">
+<p>FlowDossier produces the walkthrough, setup checklist, findings and runbook for a workflow from its export file. It runs in your browser; the file is not uploaded.</p>
+<div class="cta-row"><a class="btn btn-primary" href="../../"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8H12L10 5.5H4.5A1.5 1.5 0 0 0 3 7z"/></svg>Check a workflow</a><a class="btn" href="../../checks/">All 48 checks</a></div>
+</div>
+<h2>Checks mentioned in this guide</h2>
+<ul class="index-list">
+<li><a href="../../checks/community-node/"><span class="sev sev-medium">medium</span><span><strong>Community nodes are required</strong><span class="sum">The workflow uses nodes that do not ship with n8n.</span></span></a></li>
+<li><a href="../../checks/sub-workflow-dependency/"><span class="sev sev-medium">medium</span><span><strong>Depends on other workflows</strong><span class="sum">The workflow calls other workflows that are not part of this file.</span></span></a></li>
+<li><a href="../../checks/env-variables-required/"><span class="sev sev-low">low</span><span><strong>Needs environment variables on the server</strong><span class="sum">Expressions read $env values that must exist on the n8n host.</span></span></a></li>
+<li><a href="../../checks/inactive-workflow/"><span class="sev sev-info">info</span><span><strong>Workflow was exported while inactive</strong><span class="sum">The export says the workflow is switched off.</span></span></a></li>
+<li><a href="../../checks/no-error-workflow/"><span class="sev sev-medium">medium</span><span><strong>No error workflow is set</strong><span class="sum">When this workflow fails in production, nobody is told.</span></span></a></li>
+<li><a href="../../checks/schedule-no-timezone/"><span class="sev sev-low">low</span><span><strong>Schedule without a workflow timezone</strong><span class="sum">The workflow runs at set times of day but has no timezone of its own.</span></span></a></li>
+</ul>
+<h2>More guides</h2>
+<ul>
+<li><a href="../client-handover-checklist/">n8n client handover checklist</a></li>
+<li><a href="../how-to-document-an-n8n-workflow/">How to document an n8n workflow</a></li>
+<li><a href="../share-n8n-workflow-safely/">Sharing an n8n workflow safely</a></li>
+<li><a href="../n8n-webhook-security-checklist/">n8n webhook security checklist</a></li>
+<li><a href="../n8n-workflow-audit-checklist/">n8n workflow audit checklist</a></li>
+</ul>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap">
+<div class="foot-cols">
+<div><h2>Tool</h2><ul>
+<li><a href="../../">Make a dossier</a></li>
+<li><a href="../../#pricing">Pricing</a></li>
+<li><a href="../../#unlock" data-open="pro">Unlock Pro</a></li>
+</ul></div>
+<div><h2>Reference</h2><ul>
+<li><a href="../../checks/">All 48 checks</a></li>
+<li><a href="../../guides/">Guides</a></li>
+</ul></div>
+<div><h2>Project</h2><ul>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier" rel="noopener">Source code</a></li>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier/issues" rel="noopener">Support and bug reports</a></li>
+<li><a href="https://whop.com/vyntr/flowdossier-pro/" rel="noopener">Affiliates earn 30% per sale through Whop</a></li>
+</ul></div>
+<div><h2>Small print</h2><ul>
+<li><a href="../../privacy/">Privacy</a></li>
+<li><a href="../../terms/">Terms and refunds</a></li>
+</ul></div>
+</div>
+<div class="foot-note">
+<p>Not affiliated with or endorsed by n8n GmbH.</p>
+<p>Built by <a href="https://github.com/GopeshKachhadiya" rel="noopener">GopeshKachhadiya</a></p>
+</div>
+</div>
+</footer>
+</body>
+</html>

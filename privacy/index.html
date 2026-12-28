@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Privacy | FlowDossier</title>
+<meta name="description" content="What FlowDossier does and does not do with your workflow files, what is stored in your browser, and who else is involved when you pay.">
+<link rel="canonical" href="https://gopeshkachhadiya.github.io/flowdossier/privacy/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FlowDossier">
+<meta property="og:title" content="Privacy | FlowDossier">
+<meta property="og:description" content="What FlowDossier does and does not do with your workflow files, what is stored in your browser, and who else is involved when you pay.">
+<meta property="og:url" content="https://gopeshkachhadiya.github.io/flowdossier/privacy/">
+<meta property="og:image" content="https://gopeshkachhadiya.github.io/flowdossier/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FlowDossier: Client-ready handover documents for n8n workflows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171511" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+<div class="wrap">
+<a class="brand" href="../"><svg class="mark" viewBox="0 0 32 32" focusable="false" aria-hidden="true"><path class="mark-back" d="M3.5 8.5a2 2 0 0 1 2-2h7l3 3.5h11a2 2 0 0 1 2 2v13.5a2 2 0 0 1-2 2h-21a2 2 0 0 1-2-2z"/><path class="mark-sheet" d="M8 13.5h16v10.5H8z"/><path class="mark-line" d="M11 17h10M11 20.5h6.5"/></svg><span>FlowDossier</span></a>
+<nav aria-label="Site">
+<ul class="site-nav"><li><a href="../">Tool</a></li><li><a href="../checks/">Checks</a></li><li><a href="../guides/">Guides</a></li><li><a href="../#pricing">Pricing</a></li><li><a href="../#unlock" data-open="pro"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 11h11A1.5 1.5 0 0 1 19 12.5v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-6A1.5 1.5 0 0 1 6.5 11z M8 11V8a4 4 0 0 1 7.5-2"/></svg><span data-pro-label>Unlock Pro</span></a></li></ul>
+</nav>
+</div>
+</header>
+<main id="main" class="doc wrap">
+<ol class="crumbs" aria-label="Breadcrumb"><li><a href="../">FlowDossier</a></li><li aria-current="page">Privacy</li></ol>
+<article class="doc-body">
+<h1>Privacy</h1>
+<p class="lede">The short version: your workflow never leaves your browser, the site has no analytics or tracking, and the only things saved are saved on your own device.</p>
+<h2>Your workflow files</h2>
+<p>When you drop, choose or paste a workflow, it is read by JavaScript running in your browser tab. It is not uploaded, because there is nothing to upload it to: FlowDossier is a set of static files with no server-side program behind it.</p>
+<p>The dossier, the diagram and every export (Markdown, JSON, CSV, the printed PDF) are produced in the tab and saved by your browser as ordinary downloads. Closing or reloading the tab discards the workflow.</p>
+<p>The pages carry a content security policy with <code>connect-src 'none'</code>. That is an instruction to your browser to block this site's own scripts from making network requests, so the claim does not rest on trust alone.</p>
+<h2>What is stored in your browser</h2>
+<p>Two things can be saved in this browser's local storage, and only if you use the features that need them:</p>
+<ul>
+<li><strong>Your Pro licence code</strong>, so that you do not have to paste it on every visit.</li>
+<li><strong>Your branding settings</strong>: agency name, prepared-by line, client name, date, confidentiality line, accent colour and logo image.</li>
+</ul>
+<p>Neither is sent anywhere. &quot;Remove the code from this browser&quot; in the Unlock Pro dialog deletes the licence code; clearing the site data in your browser settings deletes both. The site sets no cookies.</p>
+<h2>No analytics, no tracking</h2>
+<p>There are no analytics scripts, no advertising pixels, no embedded third-party content and no web fonts loaded from another domain. Every file the page needs comes from this site.</p>
+<h2>The web host</h2>
+<p>The site is served by GitHub Pages. Like any web host, GitHub receives your IP address and the usual request details when your browser fetches the pages, and may keep them in its logs under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub's privacy statement</a>. We do not have access to those logs.</p>
+<h2>Buying Pro</h2>
+<p>Payment is handled by Whop on its own checkout page. Card and payment details go to Whop and its payment processors, never to this site. Whop shares the order with the seller (for example the email address used for the purchase), which is used only to issue the licence and to handle refunds and support for that order. Whop's own privacy policy covers what it collects.</p>
+<p>A licence code contains a licence ID, the date it was issued and, if one was given, a name. It is checked in your browser against a public key; the check makes no network request.</p>
+<h2>Support</h2>
+<p>Support happens through <a href="https://github.com/GopeshKachhadiya/flowdossier/issues" rel="noopener">GitHub issues</a>, which are public. Do not attach a workflow that still contains keys, passwords or customer data. The share-safe export on the tool removes them.</p>
+<h2>Changes to this page</h2>
+<p>If this page changes, the earlier versions stay visible in the history of the <a href="https://github.com/GopeshKachhadiya/flowdossier" rel="noopener">public repository</a>.</p>
+<p class="muted small">Last updated 28 December 2026.</p>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap">
+<div class="foot-cols">
+<div><h2>Tool</h2><ul>
+<li><a href="../">Make a dossier</a></li>
+<li><a href="../#pricing">Pricing</a></li>
+<li><a href="../#unlock" data-open="pro">Unlock Pro</a></li>
+</ul></div>
+<div><h2>Reference</h2><ul>
+<li><a href="../checks/">All 48 checks</a></li>
+<li><a href="../guides/">Guides</a></li>
+</ul></div>
+<div><h2>Project</h2><ul>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier" rel="noopener">Source code</a></li>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier/issues" rel="noopener">Support and bug reports</a></li>
+<li><a href="https://whop.com/vyntr/flowdossier-pro/" rel="noopener">Affiliates earn 30% per sale through Whop</a></li>
+</ul></div>
+<div><h2>Small print</h2><ul>
+<li><a href="../privacy/">Privacy</a></li>
+<li><a href="../terms/">Terms and refunds</a></li>
+</ul></div>
+</div>
+<div class="foot-note">
+<p>Not affiliated with or endorsed by n8n GmbH.</p>
+<p>Built by <a href="https://github.com/GopeshKachhadiya" rel="noopener">GopeshKachhadiya</a></p>
+</div>
+</div>
+</footer>
+</body>
+</html>
