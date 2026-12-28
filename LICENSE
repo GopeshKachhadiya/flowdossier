@@ -1,0 +1,27 @@
+FlowDossier
+Copyright (c) 2026 GopeshKachhadiya. All rights reserved.
+
+The source code in this repository is published so that anyone can read it and
+check what the tool does with a workflow file, in particular the claim that the
+file is processed in the browser and is not uploaded.
+
+You may:
+- read the source code and run it on your own machine to audit and test it;
+- use the published site, and the documents it produces, under the terms shown
+  on the site.
+
+You may not, without written permission from the copyright holder:
+- copy, modify, redistribute, sublicense or sell this software or any part of it;
+- host it, or a modified version of it, as a service for others;
+- remove or change the licence check, or share licence codes.
+
+Documents that you generate with the tool from your own workflows are yours.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+FlowDossier is not affiliated with or endorsed by n8n GmbH.

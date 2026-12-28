@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>n8n workflow audit checklist | FlowDossier</title>
+<meta name="description" content="A review to run before a workflow goes live or changes hands: secrets, entry points, failure handling, structure, outgoing calls, code, loops and dependencies.">
+<link rel="canonical" href="https://gopeshkachhadiya.github.io/flowdossier/guides/n8n-workflow-audit-checklist/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FlowDossier">
+<meta property="og:title" content="n8n workflow audit checklist | FlowDossier">
+<meta property="og:description" content="A review to run before a workflow goes live or changes hands: secrets, entry points, failure handling, structure, outgoing calls, code, loops and dependencies.">
+<meta property="og:url" content="https://gopeshkachhadiya.github.io/flowdossier/guides/n8n-workflow-audit-checklist/">
+<meta property="og:image" content="https://gopeshkachhadiya.github.io/flowdossier/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FlowDossier: Client-ready handover documents for n8n workflows">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171511" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+<div class="wrap">
+<a class="brand" href="../../"><svg class="mark" viewBox="0 0 32 32" focusable="false" aria-hidden="true"><path class="mark-back" d="M3.5 8.5a2 2 0 0 1 2-2h7l3 3.5h11a2 2 0 0 1 2 2v13.5a2 2 0 0 1-2 2h-21a2 2 0 0 1-2-2z"/><path class="mark-sheet" d="M8 13.5h16v10.5H8z"/><path class="mark-line" d="M11 17h10M11 20.5h6.5"/></svg><span>FlowDossier</span></a>
+<nav aria-label="Site">
+<ul class="site-nav"><li><a href="../../">Tool</a></li><li><a href="../../checks/">Checks</a></li><li><a href="../../guides/" aria-current="page">Guides</a></li><li><a href="../../#pricing">Pricing</a></li><li><a href="../../#unlock" data-open="pro"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6.5 11h11A1.5 1.5 0 0 1 19 12.5v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-6A1.5 1.5 0 0 1 6.5 11z M8 11V8a4 4 0 0 1 7.5-2"/></svg><span data-pro-label>Unlock Pro</span></a></li></ul>
+</nav>
+</div>
+</header>
+<main id="main" class="doc wrap">
+<ol class="crumbs" aria-label="Breadcrumb"><li><a href="../../">FlowDossier</a></li><li><a href="../">Guides</a></li><li aria-current="page">n8n workflow audit checklist</li></ol>
+<article class="doc-body">
+<p class="label">Guide</p>
+<h1>n8n workflow audit checklist</h1>
+<p class="lede">A workflow that works on the canvas is not the same as one that is ready to run unattended. This is the review to do in between, grouped the way the problems tend to cluster.</p>
+<h2>Secrets and data</h2>
+<ul class="checklist">
+<li>No key, token, password or private key sits in a node parameter. See <a href="../../checks/hardcoded-api-key/">API keys</a>, <a href="../../checks/hardcoded-password/">passwords</a>, <a href="../../checks/hardcoded-private-key/">private keys</a>.</li>
+<li>No pinned data is left on any node. See <a href="../../checks/pinned-data/">pinned data</a>.</li>
+<li>Fixed values contain no personal data that should not travel with the file.</li>
+</ul>
+<h2>Entry points</h2>
+<ul class="checklist">
+<li>Every webhook has authentication or is public on purpose.</li>
+<li>Every webhook path that expects an answer gets one on every branch.</li>
+<li>The workflow has a trigger, and it is the one you expect. A workflow that only has a manual trigger will never run by itself. See <a href="../../checks/manual-only/">manual trigger only</a>.</li>
+</ul>
+<p>The <a href="../../guides/n8n-webhook-security-checklist/">webhook security checklist</a> goes into detail.</p>
+<h2>Failure handling</h2>
+<ul class="checklist">
+<li>An error workflow is set. See <a href="../../checks/no-error-workflow/">no error workflow</a>.</li>
+<li>Nodes set to continue on error have a reason, and something looks at the error. See <a href="../../checks/continue-on-fail/">errors that are swallowed</a>.</li>
+<li>An error output that exists is connected to something. See <a href="../../checks/error-output-unconnected/">error output not connected</a>.</li>
+<li>Failed executions are saved, or there is nothing to look at afterwards. See <a href="../../checks/error-executions-not-saved/">failed executions not saved</a>.</li>
+<li>Calls to outside services retry where a retry is harmless. See <a href="../../checks/http-no-retry/">no retry on outgoing calls</a>.</li>
+</ul>
+<h2>Structure</h2>
+<ul class="checklist">
+<li>Expressions refer only to nodes that exist. Renaming a node breaks references in text fields that n8n does not always update. See <a href="../../checks/broken-expression-reference/">broken expression reference</a>.</li>
+<li>No two nodes share a name, and none is left with its default name.</li>
+<li>There are no orphaned, unreachable or forgotten disabled nodes. See <a href="../../checks/orphan-node/">orphan node</a> and <a href="../../checks/unreachable-node/">unreachable node</a>.</li>
+<li>No node type in use is deprecated. See <a href="../../checks/deprecated-node/">deprecated node</a>.</li>
+</ul>
+<h2>Outgoing calls and code</h2>
+<ul class="checklist">
+<li>Certificate checks are on. See <a href="../../checks/ssl-verification-disabled/">SSL verification disabled</a>.</li>
+<li>Calls use <code>https</code>. See <a href="../../checks/plain-http/">plain HTTP</a>.</li>
+<li>SQL uses query parameters, not expressions pasted into the query text. See <a href="../../checks/sql-expression-interpolation/">SQL built from expressions</a>.</li>
+<li>No shell command is built from incoming data. See <a href="../../checks/shell-command-injection/">command built from input</a>.</li>
+<li>Code nodes are short enough to read, and do not make network calls nobody would look for. See <a href="../../checks/code-hidden-http/">hidden HTTP in code</a>.</li>
+</ul>
+<h2>Loops, waits and schedules</h2>
+<ul class="checklist">
+<li>Every loop has a way out. See <a href="../../checks/loop-no-exit/">loop without an exit</a>.</li>
+<li>A Loop Over Items node has its loop branch connected back. See <a href="../../checks/loop-not-closed/">loop not closed</a>.</li>
+<li>Schedules have a time zone, so &quot;9 in the morning&quot; means the client's morning. See <a href="../../checks/schedule-no-timezone/">schedule without a time zone</a>.</li>
+</ul>
+<h2>Dependencies</h2>
+<ul class="checklist">
+<li>Community nodes are listed, with versions, and installed on the target. See <a href="../../checks/community-node/">community node</a>.</li>
+<li>Sub-workflows are exported too and their IDs are re-selected after import.</li>
+<li>Environment variables are documented. See <a href="../../checks/env-variables-required/">environment variables required</a>.</li>
+<li>AI model nodes have an output limit, so one odd input cannot run up a bill. See <a href="../../checks/ai-no-output-limit/">no output limit</a>.</li>
+</ul>
+<div class="callout"><p>FlowDossier runs these checks on an export file in your browser and explains each result. The <a href="../../checks/">full list of checks</a> is public. It reads the file only: it cannot see your credentials, your server or your executions, so it is a review aid and not a security audit.</p></div>
+<div class="callout">
+<p>FlowDossier produces the walkthrough, setup checklist, findings and runbook for a workflow from its export file. It runs in your browser; the file is not uploaded.</p>
+<div class="cta-row"><a class="btn btn-primary" href="../../"><svg class="icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8H12L10 5.5H4.5A1.5 1.5 0 0 0 3 7z"/></svg>Check a workflow</a><a class="btn" href="../../checks/">All 48 checks</a></div>
+</div>
+<h2>Checks mentioned in this guide</h2>
+<ul class="index-list">
+<li><a href="../../checks/broken-expression-reference/"><span class="sev sev-high">high</span><span><strong>Expression refers to a node that does not exist</strong><span class="sum">An expression or Code node reads data from a node name that is not in the workflow.</span></span></a></li>
+<li><a href="../../checks/no-error-workflow/"><span class="sev sev-medium">medium</span><span><strong>No error workflow is set</strong><span class="sum">When this workflow fails in production, nobody is told.</span></span></a></li>
+<li><a href="../../checks/continue-on-fail/"><span class="sev sev-medium">medium</span><span><strong>Errors are silently ignored</strong><span class="sum">A node is set to continue when it fails, passing the error along as if it were normal data.</span></span></a></li>
+<li><a href="../../checks/loop-no-exit/"><span class="sev sev-high">high</span><span><strong>Loop with no way out</strong><span class="sum">Nodes are connected in a circle and nothing in the circle can stop it.</span></span></a></li>
+<li><a href="../../checks/ssl-verification-disabled/"><span class="sev sev-medium">medium</span><span><strong>TLS certificate checks are turned off</strong><span class="sum">A node is set to ignore SSL/TLS certificate problems.</span></span></a></li>
+<li><a href="../../checks/sql-expression-interpolation/"><span class="sev sev-high">high</span><span><strong>SQL query is built by pasting in data</strong><span class="sum">A database node inserts workflow data straight into the SQL text with {{ … }}.</span></span></a></li>
+</ul>
+<h2>More guides</h2>
+<ul>
+<li><a href="../client-handover-checklist/">n8n client handover checklist</a></li>
+<li><a href="../how-to-document-an-n8n-workflow/">How to document an n8n workflow</a></li>
+<li><a href="../share-n8n-workflow-safely/">Sharing an n8n workflow safely</a></li>
+<li><a href="../n8n-webhook-security-checklist/">n8n webhook security checklist</a></li>
+<li><a href="../what-a-client-needs-to-run-an-n8n-workflow/">What a client needs to run an n8n workflow</a></li>
+</ul>
+</article>
+</main>
+<footer class="site-foot">
+<div class="wrap">
+<div class="foot-cols">
+<div><h2>Tool</h2><ul>
+<li><a href="../../">Make a dossier</a></li>
+<li><a href="../../#pricing">Pricing</a></li>
+<li><a href="../../#unlock" data-open="pro">Unlock Pro</a></li>
+</ul></div>
+<div><h2>Reference</h2><ul>
+<li><a href="../../checks/">All 48 checks</a></li>
+<li><a href="../../guides/">Guides</a></li>
+</ul></div>
+<div><h2>Project</h2><ul>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier" rel="noopener">Source code</a></li>
+<li><a href="https://github.com/GopeshKachhadiya/flowdossier/issues" rel="noopener">Support and bug reports</a></li>
+<li><a href="https://whop.com/vyntr/flowdossier-pro/" rel="noopener">Affiliates earn 30% per sale through Whop</a></li>
+</ul></div>
+<div><h2>Small print</h2><ul>
+<li><a href="../../privacy/">Privacy</a></li>
+<li><a href="../../terms/">Terms and refunds</a></li>
+</ul></div>
+</div>
+<div class="foot-note">
+<p>Not affiliated with or endorsed by n8n GmbH.</p>
+<p>Built by <a href="https://github.com/GopeshKachhadiya" rel="noopener">GopeshKachhadiya</a></p>
+</div>
+</div>
+</footer>
+</body>
+</html>

@@ -5,7 +5,7 @@ import { LICENSE_PUBLIC_KEY } from './license-public-key.js';
 export const CONFIG = {
   brand: 'FlowDossier',
   tagline: 'Client-ready handover documents for n8n workflows',
-  description: 'Drop an n8n workflow export and get a handover dossier: plain-English walkthrough, diagram, setup checklist, credentials and services, a review with fixes, and a runbook. It runs in your browser; the file is never uploaded.',
+  description: 'Turn an n8n workflow export into a client-ready handover dossier: walkthrough, diagram, setup checklist, review with fixes, runbook. Runs in your browser, no upload.',
   baseUrl: 'https://gopeshkachhadiya.github.io/flowdossier/',
   // Whop checkout. While this is "#checkout-not-set" the buy buttons say "Checkout opens shortly".
   checkoutUrl: 'https://whop.com/checkout/plan_z9w7K3Kgkwtyb/',

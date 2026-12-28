@@ -157,7 +157,7 @@ export const RULES = [
     why: 'These travel with every copy of the workflow. They are also the first thing that has to change at handover, and easy to miss when they are spread across nodes.',
     fix: 'Keep contact details in one place (a Set node named "Config" at the start, or n8n variables) and reference them with expressions. Use the sanitised export when you share the file.',
     detects: 'Email addresses and international phone numbers (starting with +) in node parameters.',
-    quiet: 'Placeholder addresses such as name@example.com, expressions, and text inside sticky notes.',
+    quiet: 'Addresses at example.com and similar placeholder domains, expressions, and text inside sticky notes.',
     run: (ctx) => {
       const hits = ctx.hits.filter((h) => h.type === 'personal');
       return hit(hits.map((h) => h.node), uniq(hits.map((h) => `"${h.node}" → ${pathToString(h.path)}: ${h.label} ${h.masked}`)));
